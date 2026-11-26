@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cardeal Ltda — Portal Interno</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #1b365d;
+      --accent: #c8102e;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    header {
+      background: linear-gradient(135deg, var(--primary), #0f2342);
+      color: #fff;
+      padding: 2rem 1.5rem;
+      border-bottom: 4px solid var(--accent);
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 1.5rem;
+    }
+    header h1 { font-size: 1.9rem; margin-bottom: 0.25rem; }
+    header p { color: #d1d5db; font-size: 0.95rem; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.25rem;
+      margin-top: 1.25rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+    .card h2 {
+      color: var(--primary);
+      font-size: 1.1rem;
+      margin-bottom: 0.5rem;
+      border-bottom: 2px solid var(--bg);
+      padding-bottom: 0.35rem;
+    }
+    .badge {
+      display: inline-block;
+      background: #e0e7ff;
+      color: var(--primary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      margin-bottom: 0.5rem;
+    }
+    code {
+      background: #f3f4f6;
+      padding: 0.12rem 0.35rem;
+      border-radius: 4px;
+      font-size: 0.9rem;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      padding: 1.5rem;
+      margin-top: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>Cardeal Ltda — Portal Corporativo Interno</h1>
+      <p>Intranet operacional • Domínio <code>cardeal.local</code> • Rede Interna <code>192.168.50.0/24</code></p>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="grid">
+      <section class="card">
+        <span class="badge">Web &amp; DNS • 192.168.50.10</span>
+        <h2>Portal &amp; Resolução de Nomes</h2>
+        <p>Servidor interno Apache2 operando em <code>www.cardeal.local</code> e <code>cardeal.local</code>, com zona autoritativa BIND9 para os serviços da empresa.</p>
+      </section>
+
+      <section class="card">
+        <span class="badge">Arquivos SMB • 192.168.50.10</span>
+        <h2>Repositório de Produção</h2>
+        <p>Compartilhamento corporativo disponível em <code>smb://192.168.50.10/cardeal</code> (<code>/srv/cardeal</code>) para controle de produção e gerenciamento de projetos.</p>
+      </section>
+
+      <section class="card">
+        <span class="badge">Correio Interno • 192.168.50.20</span>
+        <h2>E-mail Corporativo</h2>
+        <p>Servidor dedicado <code>mail.cardeal.local</code> com SMTP (porta 25) e IMAP (porta 143) para comunicação interna entre colaboradores (<code>ana@cardeal.local</code>, <code>joao@cardeal.local</code>).</p>
+      </section>
+
+      <section class="card">
+        <span class="badge">Gateway &amp; DHCP • 192.168.50.1</span>
+        <h2>Borda e Endereçamento</h2>
+        <p>Roteamento IPv4 com NAT (<code>MASQUERADE</code>) para acesso controlado à Internet e atribuição dinâmica DHCP na faixa <code>192.168.50.100–200</code>.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    Infraestrutura de Rede — Cardeal Ltda • UFPel / CDTec • Redes de Computadores 2026/2
+  </footer>
+</body>
+</html>

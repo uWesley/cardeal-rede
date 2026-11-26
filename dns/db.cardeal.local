@@ -1,0 +1,16 @@
+$TTL    604800
+@       IN      SOA     ns.cardeal.local. admin.cardeal.local. (
+                              2         ; Serial
+                         604800         ; Refresh
+                          86400         ; Retry
+                        2419200         ; Expire
+                         604800 )       ; Negative Cache TTL
+;
+@       IN      NS      ns.cardeal.local.
+@       IN      A       192.168.50.10
+@       IN      MX 10   mail.cardeal.local.
+
+ns      IN      A       192.168.50.10
+www     IN      A       192.168.50.10
+mail    IN      A       192.168.50.20
+gw      IN      A       192.168.50.1

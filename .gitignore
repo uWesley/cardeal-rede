@@ -1,0 +1,28 @@
+# ISOs e imagens geradas
+*.iso
+
+# Pastas temporárias e hashes de senha
+.tmp/
+tmp/
+autoinstall/.tmp/
+autoinstall/work/
+autoinstall/out/
+*.hash
+
+# Logs e arquivos temporários
+logs/
+*.log
+*.tmp
+*.bak
+*.swp
+*~
+
+# Capturas pesadas locais (descomente se desejar versionar .pcapng)
+# *.pcapng
+
+# Sistema / IDE
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+.vscode/
