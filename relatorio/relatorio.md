@@ -151,5 +151,8 @@ As capturas foram realizadas diretamente na interface Ethernet da VM `cliente` s
 4. **Quebras de linha CRLF ao editar arquivos no Windows:**  
    - *Causa:* Scripts Bash salvos com CRLF falham no Linux com erros como `\r: command not found`.  
    - *Solução:* Configuração de `.gitattributes` forçando `eol=lf` em `*.sh` e arquivos de configuração Linux.
-5. **Ocorrências adicionais durante a execução em laboratório:**  
+5. **Travamento no boot do Ubuntu Server 26.04.1 LTS sob VirtualBox em modo NEM (Hyper-V / WSL2):**  
+   - *Causa:* Conforme evidenciado em `VBox.log` (`HM: HMR3Init: Attempting fall back to NEM: AMD-V is not available`, `NEMR3Init: Snail execution mode is active!` e `TM: Host/VM is not suitable for using TSC mode 'RealTSCOffset'`), a execução sob a API `WinHvPlatform.dll` (Hyper-V/WSL2 ativo no Windows) gerou desvio de `TSC` (`clocksource: 'tsc' skewed`, alternando para `kvm-clock`), atrasos de reset na controladora AHCI (Port 2 levou ~8 s) e travamento na etapa `Begin: Loading essential drivers ...` com 1 thread em 100% e 0 MB/s de disco.  
+   - *Solução:* Endurecimento das 4 VMs no VirtualBox (`virtualbox/criar_vms.ps1` e `VBoxManage`): ativação de HPET (`--x86-hpet on`), UTC (`--rtc-use-utc on`), `--paravirt-provider kvm`, `--ioapic on`, `--x86-pae on`, `--nested-hw-virt off`, `--accelerate-3d off`, aumento de VRAM para `32 MB` nas servidoras (`128 MB` na `cliente`), ativação de Host I/O Cache (`--hostiocache on`) na controladora SATA, desativação de áudio e controladores USB nas servidoras, elevação da RAM temporária de instalação das servidoras para `3072 MB` (reduzida para `1024 MB` no pós-instalação via `virtualbox/snapshots.ps1`) e uso opcional dos parâmetros de kernel `autoinstall clocksource=hpet nomodeset` no GRUB.
+6. **Ocorrências adicionais durante a execução em laboratório:**  
    `[INSERIR PRINT / SAÍDA REAL — registrar eventuais ajustes observados na Fase 3]`

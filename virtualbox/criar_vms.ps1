@@ -17,7 +17,7 @@ param(
     [string]$VmBaseDir = (Join-Path $env:USERPROFILE "VirtualBox VMs"),
     [string]$CidataDir = (Join-Path $PSScriptRoot "..\autoinstall"),
     [string]$InternalNet = "lan-cardeal",
-    [int]$ServerInstallRamMB = 2048,
+    [int]$ServerInstallRamMB = 3072,
     [switch]$Force
 )
 
@@ -58,9 +58,10 @@ $vms = @(
         RamMB      = $ServerInstallRamMB
         Cpus       = 2
         DiskMB     = 20480
-        VramMB     = 16
+        VramMB     = 32
         Gfx        = "vmsvga"
         Accel3D    = "off"
+        IsServer   = $true
         InstallIso = $UbuntuServerIso
         CidataIso  = (Join-Path $CidataDir "cidata-gw-base.iso")
         IsGateway  = $true
@@ -70,9 +71,10 @@ $vms = @(
         RamMB      = $ServerInstallRamMB
         Cpus       = 2
         DiskMB     = 20480
-        VramMB     = 16
+        VramMB     = 32
         Gfx        = "vmsvga"
         Accel3D    = "off"
+        IsServer   = $true
         InstallIso = $UbuntuServerIso
         CidataIso  = (Join-Path $CidataDir "cidata-srv-web-base.iso")
         IsGateway  = $false
@@ -82,9 +84,10 @@ $vms = @(
         RamMB      = $ServerInstallRamMB
         Cpus       = 2
         DiskMB     = 20480
-        VramMB     = 16
+        VramMB     = 32
         Gfx        = "vmsvga"
         Accel3D    = "off"
+        IsServer   = $true
         InstallIso = $UbuntuServerIso
         CidataIso  = (Join-Path $CidataDir "cidata-srv-mail-base.iso")
         IsGateway  = $false
@@ -97,6 +100,7 @@ $vms = @(
         VramMB     = 128
         Gfx        = "vmsvga"
         Accel3D    = "off"
+        IsServer   = $false
         InstallIso = $UbuntuDesktopIso
         CidataIso  = (Join-Path $CidataDir "cidata-cliente-base.iso")
         IsGateway  = $false
@@ -135,14 +139,31 @@ foreach ($vm in $vms) {
         "--cpus", "$($vm.Cpus)",
         "--vram", "$($vm.VramMB)",
         "--graphicscontroller", $vm.Gfx,
-        "--accelerate3d", $vm.Accel3D,
+        "--accelerate-3d", $vm.Accel3D,
         "--ioapic", "on",
-        "--rtcuseutc", "on",
+        "--x86-pae", "on",
+        "--x86-hpet", "on",
+        "--rtc-use-utc", "on",
+        "--paravirt-provider", "kvm",
+        "--nested-hw-virt", "off",
         "--boot1", "disk",
         "--boot2", "dvd",
         "--boot3", "none",
         "--boot4", "none"
     )
+
+    if ($vm.IsServer) {
+        Invoke-VBox @(
+            "modifyvm", $name,
+            "--audio-enabled", "off",
+            "--audio-driver", "none",
+            "--usb-ohci", "off",
+            "--usb-ehci", "off",
+            "--usb-xhci", "off",
+            "--mouse", "ps2",
+            "--keyboard", "ps2"
+        )
+    }
 
     if ($name -eq "cliente") {
         Invoke-VBox @("modifyvm", $name, "--clipboard-mode", "bidirectional", "--draganddrop", "bidirectional")
@@ -169,7 +190,7 @@ foreach ($vm in $vms) {
 
     Invoke-VBox @("createmedium", "disk", "--filename", $vdiPath, "--size", "$($vm.DiskMB)", "--format", "VDI", "--variant", "Standard")
 
-    Invoke-VBox @("storagectl", $name, "--name", "SATA", "--add", "sata", "--controller", "IntelAhci", "--portcount", "4")
+    Invoke-VBox @("storagectl", $name, "--name", "SATA", "--add", "sata", "--controller", "IntelAhci", "--portcount", "4", "--hostiocache", "on")
     Invoke-VBox @("storageattach", $name, "--storagectl", "SATA", "--port", "0", "--device", "0", "--type", "hdd", "--medium", $vdiPath)
     Invoke-VBox @("storageattach", $name, "--storagectl", "SATA", "--port", "1", "--device", "0", "--type", "dvddrive", "--medium", $vm.InstallIso)
     Invoke-VBox @("storageattach", $name, "--storagectl", "SATA", "--port", "2", "--device", "0", "--type", "dvddrive", "--medium", $vm.CidataIso)
@@ -178,4 +199,4 @@ foreach ($vm in $vms) {
 }
 
 Write-Host "`nTodas as 4 VMs foram criadas! Inicie cada VM para executar a instalação limpa." -ForegroundColor Green
-Write-Host "Dica: No menu GRUB de instalação do Ubuntu, pressione 'e' e adicione 'autoinstall' antes de '---' (Ctrl+X para iniciar)." -ForegroundColor Yellow
+Write-Host "Dica GRUB (recomendado em Windows com Hyper-V/NEM): pressione 'e' no menu do Ubuntu e adicione 'autoinstall clocksource=hpet nomodeset' antes de '---' (Ctrl+X para iniciar)." -ForegroundColor Yellow

@@ -81,8 +81,9 @@ cd g:\VMs\cardeal-rede
 ```
 
 ### Fase 3 — Instalar Ubuntu Base e Criar Snapshots Limpos
-1. Inicie a VM `gw` primeiro (para concluir o autoinstall com internet via NAT) e aguarde desligar/reiniciar no prompt de login.
-2. Inicie `srv-web`, `srv-mail` e `cliente` e aguarde o término da instalação automatizada em cada uma (e desligue-as ao final).
+1. Inicie a VM `gw` primeiro (para concluir o autoinstall com internet via NAT) e aguarde desligar automaticamente ao final.
+   > **Dica de boot em Windows com Hyper-V/WSL2 (modo NEM):** No menu GRUB da ISO do Ubuntu, pressione `e` e adicione `autoinstall clocksource=hpet nomodeset` antes de `---` (ou `autoinstall clocksource=hpet tsc=nowatchdog nomodeset` se ainda houver lentidão) e pressione `Ctrl+X` / `F10`.
+2. Inicie `srv-web`, `srv-mail` e `cliente`, repetindo o parâmetro `autoinstall clocksource=hpet nomodeset` no GRUB, e aguarde o desligamento automático de cada uma.
    > **Dica:** Se `gw` já estiver provisionada com gateway/DHCP antes de instalar `srv-web`, `srv-mail` e `cliente`, elas já baixarão `git` e `curl` durante a própria instalação; caso contrário, o `autoinstall` instala o Ubuntu + OpenSSH offline do ISO e o `provisionar_tudo.ps1` garante os pacotes na etapa de provisionamento.
 3. Após todas instaladas e desligadas, execute:
    ```powershell
