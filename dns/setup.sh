@@ -33,7 +33,7 @@ systemctl restart named
 
 # Fixar DNS da própria srv-web exclusivamente no BIND9 local após o serviço subir
 if [[ -f /etc/netplan/01-cardeal-srv-web.yaml ]]; then
-  sed -i 's/addresses: \[192\.168\.50\.10, 8\.8\.8\.8\]/addresses: [192.168.50.10]/' /etc/netplan/01-cardeal-srv-web.yaml
+  sed -i 's/addresses: \[.*\]/addresses: [192.168.50.10]/' /etc/netplan/01-cardeal-srv-web.yaml
   netplan apply
 fi
 

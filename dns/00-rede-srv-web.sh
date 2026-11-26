@@ -29,12 +29,12 @@ if [[ -z "${LAN_IF}" ]]; then
   exit 1
 fi
 
-# Se BIND9 ainda não estiver escutando localmente, inclui temporariamente 8.8.8.8
-# para permitir apt-get durante o setup inicial; dns/setup.sh fixa apenas 192.168.50.10.
-if ss -tuln 2>/dev/null | grep -q ':53 '; then
+# Se BIND9 (named) ainda não estiver ativo em 192.168.50.10:53, usa DNS público temporário
+# (systemd-resolved já escuta em 127.0.0.53:53, portanto verificamos o serviço named).
+if systemctl is-active --quiet named 2>/dev/null && ss -tuln 2>/dev/null | grep -q '192\.168\.50\.10:53 '; then
   DNS_LIST="[192.168.50.10]"
 else
-  DNS_LIST="[192.168.50.10, 8.8.8.8]"
+  DNS_LIST="[8.8.8.8, 1.1.1.1]"
 fi
 
 mkdir -p /var/backups/netplan

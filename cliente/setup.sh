@@ -15,13 +15,15 @@ log() {
   printf '[cliente] %s\n' "$*"
 }
 
+APT_OPTS=(-o DPkg::Lock::Timeout=180 -y -qq)
+
 # Pré-configurar Wireshark para captura sem sudo
 debconf-set-selections <<'EOF'
 wireshark-common wireshark-common/install-setuid boolean true
 EOF
 
-apt-get update -qq
-apt-get install -y -qq \
+apt-get update -o DPkg::Lock::Timeout=180 -qq
+apt-get install "${APT_OPTS[@]}" \
   thunderbird \
   wireshark \
   tshark \
@@ -36,22 +38,23 @@ apt-get install -y -qq \
   gpg
 
 # Garantir Firefox nativo (.deb) via repositório oficial Mozilla caso esteja em Snap
-if snap list firefox >/dev/null 2>&1 || ! dpkg -s firefox >/dev/null 2>&1; then
+if (command -v snap >/dev/null 2>&1 && snap list firefox >/dev/null 2>&1) || ! dpkg -s firefox >/dev/null 2>&1; then
   log "Configurando Firefox nativo (.deb) via repositório Mozilla..."
   install -d -m 0755 /etc/apt/keyrings
-  if curl -fsSL https://packages.mozilla.org/apt/repo-signing-key.gpg -o /etc/apt/keyrings/packages.mozilla.org.asc; then
-    cat > /etc/apt/sources.list.d/mozilla.list <<'EOF'
+  curl -fsSL https://packages.mozilla.org/apt/repo-signing-key.gpg -o /etc/apt/keyrings/packages.mozilla.org.asc
+  cat > /etc/apt/sources.list.d/mozilla.list <<'EOF'
 deb [signed-by=/etc/apt/keyrings/packages.mozilla.org.asc] https://packages.mozilla.org/apt mozilla main
 EOF
-    cat > /etc/apt/preferences.d/mozilla <<'EOF'
+  cat > /etc/apt/preferences.d/mozilla <<'EOF'
 Package: *
 Pin: origin packages.mozilla.org
 Pin-Priority: 1000
 EOF
-    snap remove firefox >/dev/null 2>&1 || true
-    apt-get update -qq
-    apt-get install -y -qq firefox || true
+  if command -v snap >/dev/null 2>&1 && snap list firefox >/dev/null 2>&1; then
+    snap remove firefox || true
   fi
+  apt-get update -o DPkg::Lock::Timeout=180 -qq
+  apt-get install "${APT_OPTS[@]}" firefox
 fi
 
 # Liberar captura no Wireshark/dumpcap sem sudo para o usuário 'user'

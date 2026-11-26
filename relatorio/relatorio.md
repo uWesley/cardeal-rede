@@ -54,7 +54,41 @@ Os testes ponta a ponta foram executados a partir da VM `cliente` utilizando o s
 
 ### Saída da bateria automatizada (`tests/validar_infra.sh`)
 ```text
-[INSERIR PRINT / SAÍDA REAL]
+======================================================================
+ Validação de Infraestrutura — Cardeal Ltda (executado em cliente)
+ Data: 2026-11-26 20:20:32
+======================================================================
+
+--- 1. Rede / DHCP / Rota / DNS ---
+[PASS] IP DHCP na faixa esperada (192.168.50.100-200): 192.168.50.100
+[PASS] Gateway padrão correto: 192.168.50.1
+[PASS] DNS configurado para 192.168.50.10
+
+--- 2. Conectividade Externa (NAT na gw) ---
+[PASS] Ping externo para 8.8.8.8 bem-sucedido
+
+--- 3. Resolução DNS (BIND9 @192.168.50.10) ---
+[PASS] dig www.cardeal.local -> 192.168.50.10
+[PASS] dig mail.cardeal.local -> 192.168.50.20
+[PASS] dig cardeal.local MX -> 10 mail.cardeal.local.
+[PASS] Forwarding DNS externo (example.com) -> 104.20.23.154
+
+--- 4. Servidor Web (HTTP 80) ---
+[PASS] GET http://www.cardeal.local/ -> HTTP 200 (conteúdo Cardeal válido)
+
+--- 5. Compartilhamento de Arquivos (SMB 445) ---
+[PASS] smbclient //192.168.50.10/cardeal listou 'producao' e 'projetos'
+
+--- 6. Correio Eletrônico (SMTP 25 + IMAP 143) ---
+IMAP STATUS: INBOX (MESSAGES 1)
+[PASS] Envio SMTP (ana -> joao) e leitura IMAP STATUS INBOX (MESSAGES) validados
+
+--- 7. Captura Wireshark / dumpcap sem sudo ---
+[PASS] dumpcap capturou pacotes sem sudo (/tmp/teste_cardeal_8927.pcapng)
+
+======================================================================
+ Resumo: PASS=12 | FAIL=0
+======================================================================
 ```
 
 ### Evidências individuais (Firefox, Thunderbird e SMB no Ubuntu Desktop)
@@ -154,6 +188,16 @@ As capturas foram realizadas diretamente na interface Ethernet da VM `cliente` s
 5. **Travamento no boot do Ubuntu Server 26.04.1 LTS sob VirtualBox em modo NEM (Hyper-V / WSL2):**  
    - *Causa (Etapa 1 — `Loading essential drivers`):* Conforme evidenciado em `VBox.log` (`HM: HMR3Init: Attempting fall back to NEM: AMD-V is not available`, `NEMR3Init: Snail execution mode is active!` e `TM: Host/VM is not suitable for using TSC mode 'RealTSCOffset'`), a execução sob `WinHvPlatform.dll` (Hyper-V/WSL2 ativo no Windows) sem HPET causou desvio de `TSC` (`clocksource: 'tsc' skewed`), atrasos de reset AHCI (~8 s na Port 2) e travamento na etapa `Begin: Loading essential drivers ...`.  
    - *Causa (Etapa 2 — Pós-detecção de `e1000` e `sr*` com timestamps fora de ordem e erro `vmwgfx`):* Mesmo após ativar HPET e Host I/O Cache, o uso simultâneo de **2 vCPUs** sob NEM provocou dessincronização de relógio entre núcleos (timestamps fora de ordem como `5.35s`, `14.15s`, `16.20s`) e travamento logo após a enumeração das placas `e1000` e unidades `sr*`. Além disso, em testes *headless*, observou-se o erro `vmwgfx 0000:00:02.0: [drm] *ERROR* vmwgfx seems to be running on an unsupported hypervisor` ao combinar `VMSVGA` com `paravirt-provider kvm`.  
-   - *Solução:* Endurecimento completo das VMs em `virtualbox/criar_vms.ps1` e `virtualbox/snapshots.ps1`: uso de **`1` vCPU durante a instalação (`-InstallCpus 1`)** com retorno automático para **`2` vCPUs no pós-instalação (`-OperCpus 2`)**, controlador gráfico **`vboxvga`** nos 3 servidores (`gw`, `srv-web`, `srv-mail`, eliminando o erro do `vmwgfx`), `x86-hpet on`, `rtc-use-utc on`, `paravirt-provider kvm`, `ioapic on`, `x86-pae on`, `nested-hw-virt off`, `accelerate-3d off`, `hostiocache on` na SATA, remoção de áudio/USB nos servidores e elevação da RAM de instalação dos servidores para `3072 MB` (reduzida para `1024 MB` no snapshot). Em teste controlado na `gw`, a VM alcançou o `subiquity` com detecção automática de `cidata` em ~65–100 segundos.
-6. **Ocorrências adicionais durante a execução em laboratório:**  
-   `[INSERIR PRINT / SAÍDA REAL — registrar eventuais ajustes observados na Fase 3]`
+   - *Solução:* Endurecimento completo das VMs em `virtualbox/criar_vms.ps1` e `virtualbox/snapshots.ps1`: uso de **`1` vCPU durante a instalação (`-InstallCpus 1`)** com retorno automático para **`2` vCPUs no pós-instalação (`-OperCpus 2`)**, controlador gráfico **`vboxvga`** nos 3 servidores (`gw`, `srv-web`, `srv-mail`, eliminando o erro do `vmwgfx`), `x86-hpet on`, `rtc-use-utc on`, `paravirt-provider kvm`, `ioapic on`, `x86-pae on`, `nested-hw-virt off`, `accelerate-3d off`, `hostiocache on` na SATA, remoção de áudio/USB nos servidores e elevação da RAM de instalação dos servidores para `3072 MB` (reduzida para `1024 MB` no snapshot). Após instaladas em disco, todas as 4 VMs iniciaram normalmente com `2` vCPUs sob Hyper-V/NEM.
+6. **Bloqueio de `apt-get update` no `subiquity` sem NAT ativo (`srv-web`):**  
+   - *Causa:* Durante a instalação base da `srv-web` (com a `gw` ainda em imagem base sem NAT configurado), o `subiquity` (`Drivers/_list_drivers/wait_apt`) ficou retido em `/usr/lib/apt/methods/http` tentando alcançar os repositórios externos por haver rota padrão configurada.  
+   - *Solução:* Encerramento do processo órfão `/usr/lib/apt/methods/http` via `tty2` para acionar o `fallback: offline-install` na `srv-web` e, para a `srv-mail`, ativação de NAT volátil **apenas em memória** na `gw` (`ip addr` + `ip_forward=1` + `iptables MASQUERADE`, sem persistência em disco para preservar o snapshot `base-limpa`), permitindo instalação limpa sem bloqueios.
+7. **Confirmação interativa do `ubuntu-desktop-bootstrap` e disco host cheio (`cliente`):**  
+   - *Causa:* Na instalação do Ubuntu Desktop 26.04.1 LTS (`cliente`), o instalador exibiu a tela de revisão de `cidata-cliente-base.iso` aguardando clique/confirmação em **Install**; além disso, durante a cópia da imagem para o disco virtual, a unidade `G:\` do host atingiu `0 GB` livres e o VirtualBox suspendeu a VM (`DrvVD_DISKFULL`).  
+   - *Solução:* Confirmação da instalação, liberação de espaço no host (`31,58 GB` livres em `G:\`) e retomada exata do ponto de pausa com `VBoxManage controlvm cliente resume`.
+8. **Detecção falsa de porta `:53` ocupada pelo `systemd-resolved` em `dns/00-rede-srv-web.sh`:**  
+   - *Causa:* O script verificava apenas `ss -tuln | grep ':53 '`, que casava com o stub local do `systemd-resolved` (`127.0.0.53:53`) antes mesmo de o `bind9` estar instalado, removendo o DNS temporário `8.8.8.8` e impedindo o `apt-get` de resolver `archive.ubuntu.com`.  
+   - *Solução:* Ajuste em `dns/00-rede-srv-web.sh` para verificar `systemctl is-active --quiet named` aliado a `192.168.50.10:53`, além de ajustar o `sed` em `dns/setup.sh` para fixar `[192.168.50.10]` somente após o `named` subir.
+9. **OpenSSH no Windows (`ProxyJump`, `known_hosts` e aspas no `CreateProcess`) + trava do `unattended-upgrades` na `cliente`:**  
+   - *Causa:* O `-J` (`ProxyJump`) do OpenSSH no Windows não repassava `UserKnownHostsFile=/dev/null` ao processo filho de salto e o `CreateProcess` removia aspas internas no comando Python de consulta DHCP; além disso, o `unattended-upgrades` bloqueou `/var/lib/dpkg/lock-frontend` durante a instalação do Firefox `.deb` em `cliente/setup.sh`.  
+   - *Solução:* Substituição de `-J` por `ProxyCommand` explícito com `UserKnownHostsFile=NUL` e envio do script Python via Base64 em `deploy/provisionar_tudo.ps1`, além de `DPkg::Lock::Timeout=180` nos comandos `apt-get` de `cliente/setup.sh`.
