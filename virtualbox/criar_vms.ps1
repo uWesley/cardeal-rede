@@ -18,6 +18,7 @@ param(
     [string]$CidataDir = (Join-Path $PSScriptRoot "..\autoinstall"),
     [string]$InternalNet = "lan-cardeal",
     [int]$ServerInstallRamMB = 3072,
+    [int]$InstallCpus = 1,
     [switch]$Force
 )
 
@@ -56,10 +57,10 @@ $vms = @(
     @{
         Name       = "gw"
         RamMB      = $ServerInstallRamMB
-        Cpus       = 2
+        Cpus       = $InstallCpus
         DiskMB     = 20480
         VramMB     = 32
-        Gfx        = "vmsvga"
+        Gfx        = "vboxvga"
         Accel3D    = "off"
         IsServer   = $true
         InstallIso = $UbuntuServerIso
@@ -69,10 +70,10 @@ $vms = @(
     @{
         Name       = "srv-web"
         RamMB      = $ServerInstallRamMB
-        Cpus       = 2
+        Cpus       = $InstallCpus
         DiskMB     = 20480
         VramMB     = 32
-        Gfx        = "vmsvga"
+        Gfx        = "vboxvga"
         Accel3D    = "off"
         IsServer   = $true
         InstallIso = $UbuntuServerIso
@@ -82,10 +83,10 @@ $vms = @(
     @{
         Name       = "srv-mail"
         RamMB      = $ServerInstallRamMB
-        Cpus       = 2
+        Cpus       = $InstallCpus
         DiskMB     = 20480
         VramMB     = 32
-        Gfx        = "vmsvga"
+        Gfx        = "vboxvga"
         Accel3D    = "off"
         IsServer   = $true
         InstallIso = $UbuntuServerIso
@@ -95,7 +96,7 @@ $vms = @(
     @{
         Name       = "cliente"
         RamMB      = 4096
-        Cpus       = 2
+        Cpus       = $InstallCpus
         DiskMB     = 25600
         VramMB     = 128
         Gfx        = "vmsvga"
@@ -198,5 +199,6 @@ foreach ($vm in $vms) {
     Write-Host "[VirtualBox] VM '$name' configurada com sucesso." -ForegroundColor Green
 }
 
-Write-Host "`nTodas as 4 VMs foram criadas! Inicie cada VM para executar a instalação limpa." -ForegroundColor Green
-Write-Host "Dica GRUB (recomendado em Windows com Hyper-V/NEM): pressione 'e' no menu do Ubuntu e adicione 'autoinstall clocksource=hpet nomodeset' antes de '---' (Ctrl+X para iniciar)." -ForegroundColor Yellow
+Write-Host "`nTodas as 4 VMs foram criadas com $InstallCpus vCPU para instalação estável sob Hyper-V/NEM!" -ForegroundColor Green
+Write-Host "O Ubuntu Server detecta o disco 'cidata' automaticamente; após instalar todas, execute .\virtualbox\snapshots.ps1 para restaurar 2 vCPUs e 1 GB RAM." -ForegroundColor Yellow
+Write-Host "Contingência GRUB (se necessário na 'cliente' ou servidoras): pressione 'e' e adicione 'clocksource=hpet nomodeset' antes de '---'." -ForegroundColor Yellow

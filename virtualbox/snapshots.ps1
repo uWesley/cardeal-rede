@@ -1,11 +1,12 @@
 ﻿<#
 .SYNOPSIS
-    Finaliza o pós-instalação das 4 VMs: ejeta ISOs, reduz RAM dos servidores para 1 GB e cria snapshots limpos.
+    Finaliza o pós-instalação das 4 VMs: ejeta ISOs, restaura 2 vCPUs, reduz RAM dos servidores para 1 GB e cria snapshots limpos.
 #>
 [CmdletBinding()]
 param(
     [string]$SnapshotName = "base-limpa",
     [int]$ServerOperRamMB = 1024,
+    [int]$OperCpus = 2,
     [switch]$PowerOff
 )
 
@@ -56,6 +57,9 @@ foreach ($vm in $allVms) {
     & $script:VBoxManage storageattach $vm --storagectl "SATA" --port 1 --device 0 --type dvddrive --medium emptydrive 2>$null
     & $script:VBoxManage storageattach $vm --storagectl "SATA" --port 2 --device 0 --type dvddrive --medium emptydrive 2>$null
 
+    Write-Host "[Snapshots] Ajustando CPUs de '$vm' para $OperCpus vCPUs..." -ForegroundColor Cyan
+    Invoke-VBox @("modifyvm", $vm, "--cpus", "$OperCpus")
+
     if ($servers -contains $vm) {
         Write-Host "[Snapshots] Ajustando RAM de '$vm' para $ServerOperRamMB MB..." -ForegroundColor Cyan
         Invoke-VBox @("modifyvm", $vm, "--memory", "$ServerOperRamMB")
@@ -65,4 +69,4 @@ foreach ($vm in $allVms) {
     Invoke-VBox @("snapshot", $vm, "take", $SnapshotName, "--description", "Ubuntu 26.04.1 LTS base limpa (SSH + Git)")
 }
 
-Write-Host "`nSnapshots '$SnapshotName' criados com sucesso e RAM dos servidores reduzida para ${ServerOperRamMB} MB." -ForegroundColor Green
+Write-Host "`nSnapshots '$SnapshotName' criados com sucesso: $OperCpus vCPUs em todas as VMs e ${ServerOperRamMB} MB de RAM nos servidores." -ForegroundColor Green

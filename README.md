@@ -81,15 +81,15 @@ cd g:\VMs\cardeal-rede
 ```
 
 ### Fase 3 — Instalar Ubuntu Base e Criar Snapshots Limpos
-1. Inicie a VM `gw` primeiro (para concluir o autoinstall com internet via NAT) e aguarde desligar automaticamente ao final.
-   > **Dica de boot em Windows com Hyper-V/WSL2 (modo NEM):** No menu GRUB da ISO do Ubuntu, pressione `e` e adicione `autoinstall clocksource=hpet nomodeset` antes de `---` (ou `autoinstall clocksource=hpet tsc=nowatchdog nomodeset` se ainda houver lentidão) e pressione `Ctrl+X` / `F10`.
-2. Inicie `srv-web`, `srv-mail` e `cliente`, repetindo o parâmetro `autoinstall clocksource=hpet nomodeset` no GRUB, e aguarde o desligamento automático de cada uma.
-   > **Dica:** Se `gw` já estiver provisionada com gateway/DHCP antes de instalar `srv-web`, `srv-mail` e `cliente`, elas já baixarão `git` e `curl` durante a própria instalação; caso contrário, o `autoinstall` instala o Ubuntu + OpenSSH offline do ISO e o `provisionar_tudo.ps1` garante os pacotes na etapa de provisionamento.
-3. Após todas instaladas e desligadas, execute:
+1. As 4 VMs são criadas com **1 vCPU** (`-InstallCpus 1`) durante a instalação (e `vboxvga` nos servidores) para evitar travamentos SMP/TSC no VirtualBox em modo NEM (Hyper-V/WSL2).
+2. Inicie a VM `gw` primeiro (para concluir o `autoinstall` com internet via NAT). O Ubuntu Server detecta automaticamente o volume `cidata-gw-base.iso` e desliga ao concluir.
+3. Inicie `srv-web`, `srv-mail` e `cliente` e aguarde o desligamento automático de cada uma.
+   > **Contingência (se o menu GRUB não iniciar o `autoinstall` ou travar vídeo na `cliente`):** pressione `e` no GRUB e adicione `autoinstall clocksource=hpet nomodeset` antes de `---` (`Ctrl+X` / `F10`). Em último caso, a instalação interativa manual criando apenas o usuário `user` (`cardeal123`) com OpenSSH Server produz exatamente a mesma base limpa para os scripts da Fase 4.
+4. Após todas instaladas e desligadas, execute:
    ```powershell
    .\virtualbox\snapshots.ps1
    ```
-   Isso ejeta as ISOs, reduz a RAM de `gw`, `srv-web` e `srv-mail` para **1 GB** e cria o snapshot `base-limpa` nas 4 VMs.
+   Isso ejeta as ISOs, restaura **2 vCPUs** nas 4 VMs (`-OperCpus 2`), reduz a RAM de `gw`, `srv-web` e `srv-mail` para **1 GB** e cria o snapshot `base-limpa`. *(Se o host em modo NEM apresentar instabilidade com 2 vCPUs em operação, utilize `-OperCpus 1`.)*
 
 ### Fase 4 — Provisionamento Modular via SSH (Ordem Obrigatória)
 Inicie as 4 VMs e execute o orquestrador no Windows:
