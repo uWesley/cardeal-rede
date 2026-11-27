@@ -471,7 +471,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 <ul>
   <li><strong><code>gw</code> (<code>gateway/setup.sh</code> + <code>dhcp/setup.sh</code>):</strong> Desabilitou gerenciamento de rede pelo <code>cloud-init</code>, configurou <code>192.168.50.1/24</code>, ativou <code>net.ipv4.ip_forward = 1</code>, executou <code>ufw --force reset</code> antes de inserir o bloco <code>*nat</code> (<code>MASQUERADE</code>) em <code>/etc/ufw/before.rules</code> e subiu o <code>isc-dhcp-server</code> entregando IP, gateway e DNS exclusivo <code>192.168.50.10</code>.</li>
   <li><strong><code>srv-web</code> (<code>dns/</code> + <code>web/</code> + <code>smb/</code>):</strong> Configurou IP estático <code>192.168.50.10/24</code>, zona master <code>cardeal.local</code> no <code>BIND9</code> (<code>ns</code>, <code>gw</code>, <code>www</code>, <code>mail</code> e <code>MX 10 mail.cardeal.local</code>) com forwarders <code>8.8.8.8</code>/<code>1.1.1.1</code>, VirtualHost <code>www.cardeal.local</code> no <code>Apache2</code> e compartilhamento Samba <code>[cardeal]</code> em <code>/srv/cardeal</code> (<code>producao</code>, <code>projetos</code> e <code>README_CARDEAL.txt</code>).</li>
-  <li><strong><code>srv-mail</code> (<code>email/00-rede-srv-mail.sh</code> + <code>email/setup.sh</code>):</strong> Configurou IP <code>192.168.50.20/24</code>, <code>Postfix</code> (porta 25, <code>smtpd_tls_security_level = none</code>) e <code>Dovecot 2.4.2</code> (porta 143, <code>ssl = no</code>, <code>mail_driver = maildir</code>, <code>mail_path = ~/Maildir</code>, <code>mail_inbox_path = ~/Maildir</code>), com contas <code>ana</code> e <code>joao</code>.</li>
+  <li><strong><code>srv-mail</code> (<code>email/00-rede-srv-mail.sh</code> + <code>email/setup.sh</code>):</strong> Configurou IP <code>192.168.50.20/24</code>, <code>Postfix</code> (porta 25, <code>smtpd_tls_security_level = none</code>) e <code>Dovecot 2.4.2</code> (porta 143, <code>ssl = no</code>, <code>mail_driver = maildir</code>, <code>mail_path = ~/Maildir</code>, <code>mail_inbox_path = ~/Maildir</code>), com contas <code>wesley</code> e <code>gabriel</code>.</li>
   <li><strong><code>cliente</code> (<code>cliente/setup.sh</code>):</strong> Instalou Firefox (<code>.deb</code> oficial), Thunderbird, <code>smbclient</code>, <code>dnsutils</code>, <code>wireshark-common</code>, <code>tshark</code> e configurou <code>dumpcap</code> com capacidades <code>cap_net_raw,cap_net_admin=eip</code> para captura sem <code>sudo</code>. Ao final, todas as 4 VMs receberam o snapshot <code>02-servicos-ativos</code>.</li>
 </ul>
 
@@ -525,7 +525,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
 --- 6. Correio Eletrônico (SMTP 25 + IMAP 143) ---
 IMAP STATUS: INBOX (MESSAGES 1)
-[PASS] Envio SMTP (ana -&gt; joao) e leitura IMAP STATUS INBOX (MESSAGES) validados
+[PASS] Envio SMTP (wesley -&gt; gabriel) e leitura IMAP STATUS INBOX (MESSAGES) validados
 
 --- 7. Captura Wireshark / dumpcap sem sudo ---
 [PASS] dumpcap capturou pacotes sem sudo (/tmp/teste_cardeal_8927.pcapng)
@@ -573,44 +573,44 @@ IMAP STATUS: INBOX (MESSAGES 1)
 
 <h3>4. Correio Eletrônico (<code>wireshark/email.pcapng</code> — filtro <code>smtp || imap</code>)</h3>
 <p>Na camada de transporte a <code>cliente</code> inicia as conexões TCP, mas na camada de aplicação o servidor <code>srv-mail</code> (<code>192.168.50.20</code>) envia a primeira saudação (<code>220</code> no SMTP e <code>* OK</code> no IMAP). Sem TLS, o <em>Follow TCP Stream</em> expõe comandos, senha e mensagem em texto claro:</p>
-<pre>--- Follow TCP Stream SMTP (tcp.stream eq 0: 192.168.50.100:40870 -&gt; 192.168.50.20:25) ---
+<pre>--- Follow TCP Stream SMTP (tcp.stream eq 0: 192.168.50.100:47648 -&gt; 192.168.50.20:25) ---
 220 mail.cardeal.local ESMTP Postfix (Ubuntu)
 ehlo [127.0.1.1]
 250-mail.cardeal.local
-mail from:&lt;ana@cardeal.local&gt; size=156
+mail from:&lt;wesley@cardeal.local&gt; size=168
 250 2.1.0 Ok
-rcpt to:&lt;joao@cardeal.local&gt;
+rcpt to:&lt;gabriel@cardeal.local&gt;
 250 2.1.5 Ok
 data
 354 End data with &lt;CR&gt;&lt;LF&gt;.&lt;CR&gt;&lt;LF&gt;
-From: Ana &lt;ana@cardeal.local&gt;
-To: Joao &lt;joao@cardeal.local&gt;
+From: Wesley &lt;wesley@cardeal.local&gt;
+To: Gabriel &lt;gabriel@cardeal.local&gt;
 Subject: Teste Wireshark Cardeal
 
 Mensagem de teste em texto claro para captura Wireshark.
 .
-250 2.0.0 Ok: queued as B45D2100323
+250 2.0.0 Ok
 QUIT
 221 2.0.0 Bye
 
---- Follow TCP Stream IMAP (tcp.stream eq 1: 192.168.50.100:41760 -&gt; 192.168.50.20:143) ---
+--- Follow TCP Stream IMAP (tcp.stream eq 1: 192.168.50.100:35302 -&gt; 192.168.50.20:143) ---
 * OK [CAPABILITY IMAP4rev1 LOGIN-REFERRALS ID ENABLE IDLE SASL-IR LITERAL+ AUTH=PLAIN AUTH=LOGIN] Dovecot ready.
-DGAL1 LOGIN joao "cardeal123"
-DGAL1 OK Logged in
-DGAL2 SELECT INBOX
-* 3 EXISTS
-DGAL2 OK [READ-WRITE] Select completed (0.016 + 0.000 + 0.015 secs).
-DGAL4 FETCH 3 (BODY[HEADER.FIELDS (FROM TO SUBJECT)] BODY[TEXT])
-* 3 FETCH (FLAGS (\Seen \Recent) BODY[HEADER.FIELDS (FROM TO SUBJECT)] {98}
-From: Ana &lt;ana@cardeal.local&gt;
-To: Joao &lt;joao@cardeal.local&gt;
+GEMM1 LOGIN gabriel "cardeal123"
+GEMM1 OK Logged in
+GEMM2 SELECT INBOX
+* 2 EXISTS
+GEMM2 OK [READ-WRITE] Select completed (0.005 + 0.000 + 0.005 secs).
+GEMM4 FETCH 2 (BODY[HEADER.FIELDS (FROM TO SUBJECT)] BODY[TEXT])
+* 2 FETCH (FLAGS (\Seen \Recent) BODY[HEADER.FIELDS (FROM TO SUBJECT)] {110}
+From: Wesley &lt;wesley@cardeal.local&gt;
+To: Gabriel &lt;gabriel@cardeal.local&gt;
 Subject: Teste Wireshark Cardeal
 
  BODY[TEXT] {58}
 Mensagem de teste em texto claro para captura Wireshark.
 )
-DGAL4 OK Fetch completed (0.000 + 0.000 secs).
-DGAL5 LOGOUT</pre>
+GEMM4 OK Fetch completed (0.000 + 0.000 secs).
+GEMM5 LOGOUT</pre>
 
 __EXTRA_FIGURES__
 

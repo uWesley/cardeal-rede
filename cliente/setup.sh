@@ -54,7 +54,7 @@ EOF
     snap remove firefox || true
   fi
   apt-get update -o DPkg::Lock::Timeout=180 -qq
-  apt-get install "${APT_OPTS[@]}" firefox
+  apt-get install "${APT_OPTS[@]}" --allow-downgrades firefox
 fi
 
 # Liberar captura no Wireshark/dumpcap sem sudo para o usuário 'user'

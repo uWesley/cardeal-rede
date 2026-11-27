@@ -81,7 +81,7 @@ Os testes ponta a ponta foram executados a partir da VM `cliente` utilizando o s
 
 --- 6. Correio Eletrônico (SMTP 25 + IMAP 143) ---
 IMAP STATUS: INBOX (MESSAGES 1)
-[PASS] Envio SMTP (ana -> joao) e leitura IMAP STATUS INBOX (MESSAGES) validados
+[PASS] Envio SMTP (wesley -> gabriel) e leitura IMAP STATUS INBOX (MESSAGES) validados
 
 --- 7. Captura Wireshark / dumpcap sem sudo ---
 [PASS] dumpcap capturou pacotes sem sudo (/tmp/teste_cardeal_8927.pcapng)
@@ -105,8 +105,8 @@ $ smbclient //192.168.50.10/cardeal -U user%cardeal123 -c "ls"
 
 		20463184 blocks of size 1024. 12128144 blocks available
 ```
-- **Troca de mensagens entre `ana@cardeal.local` e `joao@cardeal.local` (SMTP 25 + IMAP 143):**  
-  Validada com envio SMTP autenticado localmente (`250 2.0.0 Ok: queued as B45D2100323`) e leitura via IMAP (`DGAL1 OK Logged in`, `DGAL2 OK [READ-WRITE] Select completed`, `3 EXISTS`, `DGAL4 FETCH 3` com corpo em texto claro) registrados em `wireshark/email.pcapng`. *(Print opcional da janela do Thunderbird na GUI pode ser anexado manualmente, se desejado).*
+- **Troca de mensagens entre `wesley@cardeal.local` e `gabriel@cardeal.local` (SMTP 25 + IMAP 143):**  
+  Validada com envio SMTP autenticado localmente (`250 2.0.0 Ok`) e leitura via IMAP (`GEMM1 OK Logged in`, `GEMM2 OK [READ-WRITE] Select completed`, `2 EXISTS`, `GEMM4 FETCH 2` com corpo em texto claro) registrados em `wireshark/email.pcapng`. *(Print opcional da janela do Thunderbird na GUI pode ser anexado manualmente, se desejado).*
 
 ---
 
@@ -155,7 +155,7 @@ As capturas foram realizadas diretamente na interface Ethernet (`enp0s3`) da VM 
    12 2.020277285 192.168.50.10 → 192.168.50.100 HTTP 4200 HTTP/1.1 200 OK (text/html)
    14 2.020277285 192.168.50.100 → 192.168.50.10 TCP 66 41414 → 80 [FIN, ACK] Seq=82 Ack=4135
 ```
-4. **`wireshark/email.pcapng`** — Envio SMTP (`192.168.50.100:40870 -> 192.168.50.20:25`) e leitura IMAP (`192.168.50.100:41760 -> 192.168.50.20:143`) em texto claro.
+4. **`wireshark/email.pcapng`** — Envio SMTP (`192.168.50.100:47648 -> 192.168.50.20:25`) e leitura IMAP (`192.168.50.100:35302 -> 192.168.50.20:143`) em texto claro.
 
 ---
 
@@ -183,49 +183,49 @@ As capturas foram realizadas diretamente na interface Ethernet (`enp0s3`) da VM 
 
 ### 4. Análise E-mail (`email.pcapng` — filtro `smtp || imap`)
 - **Quem iniciou a troca:** Na camada de transporte (TCP), a `cliente` inicia a conexão (`SYN` para porta `25` ou `143`). Na **camada de aplicação**, em ambos os protocolos é o **servidor `srv-mail` (`192.168.50.20`)** quem envia o primeiro comando/saudação:
-  - **SMTP (porta 25):** `220 mail.cardeal.local ESMTP Postfix (Ubuntu)`, seguido por `ehlo`, `mail from:<ana@cardeal.local>`, `rcpt to:<joao@cardeal.local>`, `data` e `250 2.0.0 Ok: queued as B45D2100323`.
-  - **IMAP (porta 143):** `* OK [CAPABILITY ...] Dovecot ready.`, seguido pela autenticação em texto claro (`DGAL1 LOGIN joao "cardeal123"` → `DGAL1 OK Logged in`), seleção da caixa (`DGAL2 SELECT INBOX`) e leitura da mensagem (`DGAL4 FETCH 3`).
+  - **SMTP (porta 25):** `220 mail.cardeal.local ESMTP Postfix (Ubuntu)`, seguido por `ehlo`, `mail from:<wesley@cardeal.local>`, `rcpt to:<gabriel@cardeal.local>`, `data` e `250 2.0.0 Ok`.
+  - **IMAP (porta 143):** `* OK [CAPABILITY ...] Dovecot ready.`, seguido pela autenticação em texto claro (`GEMM1 LOGIN gabriel "cardeal123"` → `GEMM1 OK Logged in`), seleção da caixa (`GEMM2 SELECT INBOX`) e leitura da mensagem (`GEMM4 FETCH 2`).
 - **Trecho real do *Follow TCP Stream* (SMTP `tcp.stream eq 0` e IMAP `tcp.stream eq 1`):**
 ```text
---- SMTP (192.168.50.100:40870 -> 192.168.50.20:25) ---
+--- SMTP (192.168.50.100:47648 -> 192.168.50.20:25) ---
 220 mail.cardeal.local ESMTP Postfix (Ubuntu)
 ehlo [127.0.1.1]
 250-mail.cardeal.local
 ...
-mail from:<ana@cardeal.local> size=156
+mail from:<wesley@cardeal.local> size=168
 250 2.1.0 Ok
-rcpt to:<joao@cardeal.local>
+rcpt to:<gabriel@cardeal.local>
 250 2.1.5 Ok
 data
 354 End data with <CR><LF>.<CR><LF>
-From: Ana <ana@cardeal.local>
-To: Joao <joao@cardeal.local>
+From: Wesley <wesley@cardeal.local>
+To: Gabriel <gabriel@cardeal.local>
 Subject: Teste Wireshark Cardeal
 
 Mensagem de teste em texto claro para captura Wireshark.
 .
-250 2.0.0 Ok: queued as B45D2100323
+250 2.0.0 Ok
 QUIT
 221 2.0.0 Bye
 
---- IMAP (192.168.50.100:41760 -> 192.168.50.20:143) ---
+--- IMAP (192.168.50.100:35302 -> 192.168.50.20:143) ---
 * OK [CAPABILITY IMAP4rev1 LOGIN-REFERRALS ID ENABLE IDLE SASL-IR LITERAL+ AUTH=PLAIN AUTH=LOGIN] Dovecot ready.
-DGAL1 LOGIN joao "cardeal123"
-DGAL1 OK Logged in
-DGAL2 SELECT INBOX
-* 3 EXISTS
-DGAL2 OK [READ-WRITE] Select completed (0.016 + 0.000 + 0.015 secs).
-DGAL4 FETCH 3 (BODY[HEADER.FIELDS (FROM TO SUBJECT)] BODY[TEXT])
-* 3 FETCH (FLAGS (\Seen \Recent) BODY[HEADER.FIELDS (FROM TO SUBJECT)] {98}
-From: Ana <ana@cardeal.local>
-To: Joao <joao@cardeal.local>
+GEMM1 LOGIN gabriel "cardeal123"
+GEMM1 OK Logged in
+GEMM2 SELECT INBOX
+* 2 EXISTS
+GEMM2 OK [READ-WRITE] Select completed (0.005 + 0.000 + 0.005 secs).
+GEMM4 FETCH 2 (BODY[HEADER.FIELDS (FROM TO SUBJECT)] BODY[TEXT])
+* 2 FETCH (FLAGS (\Seen \Recent) BODY[HEADER.FIELDS (FROM TO SUBJECT)] {110}
+From: Wesley <wesley@cardeal.local>
+To: Gabriel <gabriel@cardeal.local>
 Subject: Teste Wireshark Cardeal
 
  BODY[TEXT] {58}
 Mensagem de teste em texto claro para captura Wireshark.
 )
-DGAL4 OK Fetch completed (0.000 + 0.000 secs).
-DGAL5 LOGOUT
+GEMM4 OK Fetch completed (0.000 + 0.000 secs).
+GEMM5 LOGOUT
 ```
 
 ---

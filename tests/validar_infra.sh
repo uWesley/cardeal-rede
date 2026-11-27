@@ -114,8 +114,8 @@ from email.message import EmailMessage
 
 msg = EmailMessage()
 msg["Subject"] = "Teste automatizado Cardeal"
-msg["From"] = "ana@cardeal.local"
-msg["To"] = "joao@cardeal.local"
+msg["From"] = "wesley@cardeal.local"
+msg["To"] = "gabriel@cardeal.local"
 msg.set_content("Mensagem de validacao SMTP/IMAP sem TLS - Cardeal Ltda.")
 
 with smtplib.SMTP("mail.cardeal.local", 25, timeout=10) as smtp:
@@ -124,16 +124,16 @@ with smtplib.SMTP("mail.cardeal.local", 25, timeout=10) as smtp:
 time.sleep(2)
 
 with imaplib.IMAP4("mail.cardeal.local", 143) as imap:
-    imap.login("joao", "cardeal123")
+    imap.login("gabriel", "cardeal123")
     typ, data = imap.status("INBOX", "(MESSAGES)")
     if typ != "OK":
         raise SystemExit(f"IMAP STATUS falhou: {typ} {data}")
     print("IMAP STATUS:", data[0].decode())
     if b"MESSAGES 0" in data[0]:
-        raise SystemExit("INBOX de joao continua com 0 mensagens")
+        raise SystemExit("INBOX de gabriel continua com 0 mensagens")
 PY
 then
-  ok "Envio SMTP (ana -> joao) e leitura IMAP STATUS INBOX (MESSAGES) validados"
+  ok "Envio SMTP (wesley -> gabriel) e leitura IMAP STATUS INBOX (MESSAGES) validados"
 else
   fail "Falha no fluxo SMTP/IMAP em mail.cardeal.local"
 fi

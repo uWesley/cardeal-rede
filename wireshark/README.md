@@ -88,7 +88,7 @@ http || (tcp.port == 80 && (tcp.flags.syn == 1 || tcp.flags.fin == 1))
 
 ### Como capturar
 1. Inicie a captura no Wireshark na interface da LAN.
-2. Envie um e-mail de `ana@cardeal.local` para `joao@cardeal.local` e leia a caixa de entrada de `joao` pelo **Thunderbird** (configurado com `mail.cardeal.local`, SMTP porta `25` sem SSL/STARTTLS e IMAP porta `143` sem SSL/STARTTLS) ou executando o teste SMTP/IMAP em texto claro.
+2. Envie um e-mail de `wesley@cardeal.local` para `gabriel@cardeal.local` e leia a caixa de entrada de `gabriel` pelo **Thunderbird** (configurado com `mail.cardeal.local`, SMTP porta `25` sem SSL/STARTTLS e IMAP porta `143` sem SSL/STARTTLS) ou executando o teste SMTP/IMAP em texto claro.
 3. Pare a captura e salve como `email.pcapng`.
 
 ### Filtro de exibição
@@ -101,5 +101,5 @@ smtp || imap
 - **Qual protocolo e qual parte iniciou a troca na camada de aplicação?**
   - Na camada de transporte (TCP), o **cliente** (`192.168.50.1xx`) sempre inicia a conexão enviando o `SYN` para a porta `25` (SMTP) ou `143` (IMAP) de `srv-mail` (`192.168.50.20`).
   - Na **camada de aplicação**, tanto no **SMTP** quanto no **IMAP**, quem envia a primeira mensagem de protocolo após o handshake TCP é o **servidor (`srv-mail` — `192.168.50.20`)**:
-    - No **SMTP (TCP 25)**, o Postfix envia o banner inicial `220 mail.cardeal.local ESMTP Postfix (Ubuntu)`, e somente depois o cliente responde com `EHLO` / `MAIL FROM:<ana@cardeal.local>` / `RCPT TO:<joao@cardeal.local>` / `DATA`.
-    - No **IMAP (TCP 143)**, o Dovecot envia a saudação `* OK [CAPABILITY IMAP4rev1 ...] Dovecot (Ubuntu) ready.`, e em seguida o cliente envia comandos autenticados em texto claro (`LOGIN joao cardeal123`, `SELECT INBOX` / `STATUS INBOX (MESSAGES)`, `FETCH ...`).
+    - No **SMTP (TCP 25)**, o Postfix envia o banner inicial `220 mail.cardeal.local ESMTP Postfix (Ubuntu)`, e somente depois o cliente responde com `EHLO` / `MAIL FROM:<wesley@cardeal.local>` / `RCPT TO:<gabriel@cardeal.local>` / `DATA`.
+    - No **IMAP (TCP 143)**, o Dovecot envia a saudação `* OK [CAPABILITY IMAP4rev1 ...] Dovecot (Ubuntu) ready.`, e em seguida o cliente envia comandos autenticados em texto claro (`LOGIN gabriel cardeal123`, `SELECT INBOX` / `STATUS INBOX (MESSAGES)`, `FETCH ...`).

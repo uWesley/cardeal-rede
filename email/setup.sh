@@ -27,8 +27,8 @@ EOF
 apt-get update -qq
 apt-get install -y -qq postfix dovecot-imapd mailutils ufw curl git
 
-# Garantir contas locais (ana, joao, user) com senha padrão e Maildir
-for conta in ana joao user; do
+# Garantir contas locais (wesley, gabriel, user) com senha padrão e Maildir
+for conta in wesley gabriel user; do
   if ! id -u "${conta}" >/dev/null 2>&1; then
     useradd -m -s /bin/bash "${conta}"
   fi
@@ -36,6 +36,11 @@ for conta in ana joao user; do
   mkdir -p "/home/${conta}/Maildir"/{cur,new,tmp}
   chown -R "${conta}:${conta}" "/home/${conta}/Maildir"
   chmod -R 700 "/home/${conta}/Maildir"
+done
+for antiga in ana joao; do
+  if id -u "${antiga}" >/dev/null 2>&1; then
+    userdel -r "${antiga}" 2>/dev/null || true
+  fi
 done
 
 # Configurar /etc/mailname e Postfix (sem TLS)
