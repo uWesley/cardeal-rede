@@ -91,13 +91,22 @@ IMAP STATUS: INBOX (MESSAGES 1)
 ======================================================================
 ```
 
-### Evidências individuais (Firefox, Thunderbird e SMB no Ubuntu Desktop)
-- **Acesso ao portal `http://www.cardeal.local` no Firefox:**  
-  `[INSERIR PRINT / SAÍDA REAL]`
-- **Acesso ao compartilhamento `smb://192.168.50.10/cardeal` / `smbclient`:**  
-  `[INSERIR PRINT / SAÍDA REAL]`
-- **Troca de mensagens entre `ana@cardeal.local` e `joao@cardeal.local` no Thunderbird:**  
-  `[INSERIR PRINT / SAÍDA REAL]`
+### Evidências individuais (HTTP, SMB e E-mail na `cliente`)
+- **Acesso ao portal `http://www.cardeal.local`:**  
+  Validado via HTTP `GET / HTTP/1.1` → `200 OK` (capturado em `wireshark/http.pcapng`, porta efêmera `41414 -> 80`, resposta HTML da Cardeal Ltda). *(Print opcional da janela do Firefox na GUI pode ser anexado manualmente, se desejado).*
+- **Acesso ao compartilhamento `//192.168.50.10/cardeal` (`smbclient`):**
+```text
+$ smbclient //192.168.50.10/cardeal -U user%cardeal123 -c "ls"
+  .                                   D        0  Thu Nov 26 20:08:01 2026
+  ..                                  D        0  Thu Nov 26 20:08:01 2026
+  producao                            D        0  Thu Nov 26 20:08:01 2026
+  README_CARDEAL.txt                  N      203  Thu Nov 26 20:08:01 2026
+  projetos                            D        0  Thu Nov 26 20:08:01 2026
+
+		20463184 blocks of size 1024. 12128144 blocks available
+```
+- **Troca de mensagens entre `ana@cardeal.local` e `joao@cardeal.local` (SMTP 25 + IMAP 143):**  
+  Validada com envio SMTP autenticado localmente (`250 2.0.0 Ok: queued as B45D2100323`) e leitura via IMAP (`DGAL1 OK Logged in`, `DGAL2 OK [READ-WRITE] Select completed`, `3 EXISTS`, `DGAL4 FETCH 3` com corpo em texto claro) registrados em `wireshark/email.pcapng`. *(Print opcional da janela do Thunderbird na GUI pode ser anexado manualmente, se desejado).*
 
 ---
 
@@ -119,44 +128,105 @@ A tabela a seguir detalha os protocolos envolvidos da Camada de Aplicação até
 
 ## f. Capturas Wireshark
 
-As capturas foram realizadas diretamente na interface Ethernet da VM `cliente` sem necessidade de `sudo` (usuário adicionado ao grupo `wireshark` e capacidades `cap_net_raw,cap_net_admin=eip` no `dumpcap`):
+As capturas foram realizadas diretamente na interface Ethernet (`enp0s3`) da VM `cliente` via `dumpcap` sem necessidade de `sudo` (usuário adicionado ao grupo `wireshark` e capacidades `cap_net_raw,cap_net_admin=eip` no `/usr/bin/dumpcap`) e validadas com `tshark`:
 
-1. **`wireshark/dhcp.pcapng`** — Renovação de concessão DHCP (ciclo DORA).  
-   `[INSERIR PRINT / SAÍDA REAL]`
-2. **`wireshark/dns.pcapng`** — Consultas DNS para `www.cardeal.local`, `mail.cardeal.local` e registro `MX`.  
-   `[INSERIR PRINT / SAÍDA REAL]`
-3. **`wireshark/http.pcapng`** — Handshake TCP e requisição `HTTP GET /` para `www.cardeal.local`.  
-   `[INSERIR PRINT / SAÍDA REAL]`
-4. **`wireshark/email.pcapng`** — Envio SMTP (porta 25) e leitura IMAP (porta 143) em texto claro.  
-   `[INSERIR PRINT / SAÍDA REAL]`
+1. **`wireshark/dhcp.pcapng`** — Reconexão DHCP na `enp0s3` (`DHCP Request` + `DHCP ACK`, Transaction ID `0xecf88ce`, atribuindo `192.168.50.100`).
+```text
+    2 0.517993927      0.0.0.0 → 255.255.255.255 DHCP 333 DHCP Request  - Transaction ID 0xecf88ce
+    3 0.517993927 192.168.50.1 → 192.168.50.100  DHCP 342 DHCP ACK      - Transaction ID 0xecf88ce
+```
+2. **`wireshark/dns.pcapng`** — Consultas DNS para `www.cardeal.local` (`A`), `mail.cardeal.local` (`A`), `cardeal.local` (`MX`) e encaminhamento externo (`example.com`).
+```text
+    3 2.026986751 192.168.50.100 → 192.168.50.10 DNS 100 Standard query 0x33c6 A www.cardeal.local OPT
+    4 2.026986751 192.168.50.10 → 192.168.50.100 DNS 132 Standard query response 0x33c6 A www.cardeal.local A 192.168.50.10 OPT
+    7 2.040986659 192.168.50.100 → 192.168.50.10 DNS 101 Standard query 0xbfc4 A mail.cardeal.local OPT
+    8 2.045986627 192.168.50.10 → 192.168.50.100 DNS 133 Standard query response 0xbfc4 A mail.cardeal.local A 192.168.50.20 OPT
+   11 2.060986528 192.168.50.100 → 192.168.50.10 DNS 96 Standard query 0x936b MX cardeal.local OPT
+   12 2.060986528 192.168.50.10 → 192.168.50.100 DNS 149 Standard query response 0x936b MX cardeal.local MX 10 mail.cardeal.local A 192.168.50.20 OPT
+   15 2.076986423 192.168.50.100 → 192.168.50.10 DNS 94 Standard query 0xe487 A example.com OPT
+   16 2.100986266 192.168.50.10 → 192.168.50.100 DNS 142 Standard query response 0xe487 A example.com A 172.66.147.243 A 104.20.23.154 OPT
+```
+3. **`wireshark/http.pcapng`** — Handshake TCP (`SYN`, `SYN, ACK`, `ACK`), requisição `GET / HTTP/1.1` para `www.cardeal.local`, resposta `HTTP/1.1 200 OK` e encerramento (`FIN, ACK`).
+```text
+    7 2.014282397 192.168.50.100 → 192.168.50.10 TCP 74 41414 → 80 [SYN] Seq=0 Win=64240 Len=0 MSS=1460
+    8 2.014282397 192.168.50.10 → 192.168.50.100 TCP 74 80 → 41414 [SYN, ACK] Seq=0 Ack=1 Win=65160 Len=0 MSS=1460
+    9 2.014282397 192.168.50.100 → 192.168.50.10 TCP 66 41414 → 80 [ACK] Seq=1 Ack=1 Win=64512 Len=0
+   10 2.014282397 192.168.50.100 → 192.168.50.10 HTTP 147 GET / HTTP/1.1
+   12 2.020277285 192.168.50.10 → 192.168.50.100 HTTP 4200 HTTP/1.1 200 OK (text/html)
+   14 2.020277285 192.168.50.100 → 192.168.50.10 TCP 66 41414 → 80 [FIN, ACK] Seq=82 Ack=4135
+```
+4. **`wireshark/email.pcapng`** — Envio SMTP (`192.168.50.100:40870 -> 192.168.50.20:25`) e leitura IMAP (`192.168.50.100:41760 -> 192.168.50.20:143`) em texto claro.
 
 ---
 
 ## g. Análise das Capturas
 
 ### 1. Análise DHCP (`dhcp.pcapng` — filtro `dhcp || bootp`)
-- **Endereços IP observados:**
-  - *Discover:* Origem `0.0.0.0:68` → Destino `255.255.255.255:67` (`[INSERIR PRINT / SAÍDA REAL]`).
-  - *Offer:* Origem `192.168.50.1:67` → Destino `[INSERIR PRINT / SAÍDA REAL]`.
-  - *Request:* Origem `0.0.0.0:68` → Destino `255.255.255.255:67`.
-  - *ACK:* Origem `192.168.50.1:67` → Destino `[INSERIR PRINT / SAÍDA REAL]`.
+- **Endereços IP observados (ciclo *INIT-REBOOT* de reconexão):**
+  - *Request (Frame 2, `t = 0.517994 s`):* Origem `0.0.0.0:68` → Destino `255.255.255.255:67` (broadcast solicitando confirmação do endereço `192.168.50.100`, Transaction ID `0xecf88ce`).
+  - *ACK (Frame 3, `t = 0.517994 s`):* Origem `192.168.50.1:67` → Destino `192.168.50.100:68` (confirmando `Your IP = 192.168.50.100`).
 - **Parâmetros entregues (Options):** Máscara `255.255.255.0`, Router `192.168.50.1`, DNS `192.168.50.10`, Domain Name `cardeal.local`.
 
 ### 2. Análise DNS (`dns.pcapng` — filtro `dns`)
-- **Nome(s) consultado(s):** `www.cardeal.local` (`A`), `mail.cardeal.local` (`A`), `cardeal.local` (`MX`).
-- **Servidor respondente:** `192.168.50.10` (UDP porta `53`), retornando `192.168.50.10` (`www`), `192.168.50.20` (`mail`) e `10 mail.cardeal.local` (`MX`).
-- **Tempo de resposta e detalhes reais observados:** `[INSERIR PRINT / SAÍDA REAL]`
+- **Nome(s) consultado(s):** `www.cardeal.local` (`A`), `mail.cardeal.local` (`A`), `cardeal.local` (`MX`) e `example.com` (`A`, via forwarding externo).
+- **Servidor respondente:** `192.168.50.10` (UDP porta `53`), retornando `192.168.50.10` (`www`), `192.168.50.20` (`mail`), `10 mail.cardeal.local` (`MX` com registro adicional `192.168.50.20`) e `172.66.147.243` / `104.20.23.154` (`example.com`).
+- **Tempo de resposta observado (`dns.time`):**
+  - `www.cardeal.local` (`0x33c6`): `0.000 ms` (local autoritativo, mesmo timestamp `2.026987 s`).
+  - `mail.cardeal.local` (`0xbfc4`): `5.000 ms` (`2.040987 s` → `2.045987 s`).
+  - `cardeal.local MX` (`0x936b`): `0.000 ms` (`2.060987 s`).
+  - `example.com` (`0xe487`): `24.000 ms` (`2.076986 s` → `2.100986 s`, resolução externa via `gw`).
 
 ### 3. Análise HTTP (`http.pcapng` — filtro `http || tcp.port == 80`)
-- **Handshake TCP:** `SYN` (`cliente` → `192.168.50.10:80`), `SYN, ACK` (`192.168.50.10:80` → `cliente`), `ACK` (`cliente` → `192.168.50.10:80`).
-- **Requisição `GET` e URL:** `GET / HTTP/1.1` com `Host: www.cardeal.local` (URL `http://www.cardeal.local/`), respondida com `HTTP/1.1 200 OK`.
-- **Números de sequência / portas efêmeras reais observadas:** `[INSERIR PRINT / SAÍDA REAL]`
+- **Handshake TCP:** `SYN` (`192.168.50.100:41414` → `192.168.50.10:80`, `Seq=0`), `SYN, ACK` (`192.168.50.10:80` → `192.168.50.100:41414`, `Seq=0, Ack=1`), `ACK` (`192.168.50.100:41414` → `192.168.50.10:80`, `Seq=1, Ack=1`).
+- **Requisição `GET` e URL:** `GET / HTTP/1.1` com `Host: www.cardeal.local` (URL `http://www.cardeal.local/`), respondida com `HTTP/1.1 200 OK` (`4200` bytes no frame 12).
+- **Números de sequência / portas efêmeras observadas:** Portas efêmeras `41414` (Frames 7–16) e `41422` (Frames 21–32); após o `GET` (81 bytes, `Seq=1..82`), o servidor responde com `Seq=1..4135` (`Ack=82`) e a conexão é encerrada via `FIN, ACK` (`Seq=82, Ack=4135` ↔ `Seq=4135, Ack=83`).
 
 ### 4. Análise E-mail (`email.pcapng` — filtro `smtp || imap`)
 - **Quem iniciou a troca:** Na camada de transporte (TCP), a `cliente` inicia a conexão (`SYN` para porta `25` ou `143`). Na **camada de aplicação**, em ambos os protocolos é o **servidor `srv-mail` (`192.168.50.20`)** quem envia o primeiro comando/saudação:
-  - **SMTP (porta 25):** `220 mail.cardeal.local ESMTP Postfix (Ubuntu)`, seguido por `EHLO`, `MAIL FROM:<ana@cardeal.local>`, `RCPT TO:<joao@cardeal.local>`, `DATA` e `250 2.0.0 Ok`.
-  - **IMAP (porta 143):** `* OK [CAPABILITY ...] Dovecot (Ubuntu) ready.`, seguido pela autenticação em texto claro (`LOGIN`) e leitura da `INBOX`.
-- **Trecho real do *Follow TCP Stream*:** `[INSERIR PRINT / SAÍDA REAL]`
+  - **SMTP (porta 25):** `220 mail.cardeal.local ESMTP Postfix (Ubuntu)`, seguido por `ehlo`, `mail from:<ana@cardeal.local>`, `rcpt to:<joao@cardeal.local>`, `data` e `250 2.0.0 Ok: queued as B45D2100323`.
+  - **IMAP (porta 143):** `* OK [CAPABILITY ...] Dovecot ready.`, seguido pela autenticação em texto claro (`DGAL1 LOGIN joao "cardeal123"` → `DGAL1 OK Logged in`), seleção da caixa (`DGAL2 SELECT INBOX`) e leitura da mensagem (`DGAL4 FETCH 3`).
+- **Trecho real do *Follow TCP Stream* (SMTP `tcp.stream eq 0` e IMAP `tcp.stream eq 1`):**
+```text
+--- SMTP (192.168.50.100:40870 -> 192.168.50.20:25) ---
+220 mail.cardeal.local ESMTP Postfix (Ubuntu)
+ehlo [127.0.1.1]
+250-mail.cardeal.local
+...
+mail from:<ana@cardeal.local> size=156
+250 2.1.0 Ok
+rcpt to:<joao@cardeal.local>
+250 2.1.5 Ok
+data
+354 End data with <CR><LF>.<CR><LF>
+From: Ana <ana@cardeal.local>
+To: Joao <joao@cardeal.local>
+Subject: Teste Wireshark Cardeal
+
+Mensagem de teste em texto claro para captura Wireshark.
+.
+250 2.0.0 Ok: queued as B45D2100323
+QUIT
+221 2.0.0 Bye
+
+--- IMAP (192.168.50.100:41760 -> 192.168.50.20:143) ---
+* OK [CAPABILITY IMAP4rev1 LOGIN-REFERRALS ID ENABLE IDLE SASL-IR LITERAL+ AUTH=PLAIN AUTH=LOGIN] Dovecot ready.
+DGAL1 LOGIN joao "cardeal123"
+DGAL1 OK Logged in
+DGAL2 SELECT INBOX
+* 3 EXISTS
+DGAL2 OK [READ-WRITE] Select completed (0.016 + 0.000 + 0.015 secs).
+DGAL4 FETCH 3 (BODY[HEADER.FIELDS (FROM TO SUBJECT)] BODY[TEXT])
+* 3 FETCH (FLAGS (\Seen \Recent) BODY[HEADER.FIELDS (FROM TO SUBJECT)] {98}
+From: Ana <ana@cardeal.local>
+To: Joao <joao@cardeal.local>
+Subject: Teste Wireshark Cardeal
+
+ BODY[TEXT] {58}
+Mensagem de teste em texto claro para captura Wireshark.
+)
+DGAL4 OK Fetch completed (0.000 + 0.000 secs).
+DGAL5 LOGOUT
+```
 
 ---
 
