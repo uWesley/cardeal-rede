@@ -43,7 +43,7 @@ for antiga in ana joao; do
   fi
 done
 
-# Configurar /etc/mailname e Postfix (sem TLS)
+# Configurar /etc/mailname e Postfix (sem TLS, máxima compatibilidade LAN com Thunderbird)
 echo "cardeal.local" > /etc/mailname
 postconf -e "myhostname = mail.cardeal.local"
 postconf -e "mydomain = cardeal.local"
@@ -55,6 +55,13 @@ postconf -e "inet_protocols = ipv4"
 postconf -e "home_mailbox = Maildir/"
 postconf -e "smtpd_tls_security_level = none"
 postconf -e "smtp_tls_security_level = none"
+postconf -e "smtpd_sasl_auth_enable = no"
+postconf -e "smtpd_relay_restrictions = permit_mynetworks, permit_sasl_authenticated, defer_unauth_destination"
+postconf -e "smtpd_recipient_restrictions = permit_mynetworks, reject_unauth_destination"
+postconf -e "smtpd_forbid_bare_newline = no"
+postconf -e "smtpd_forbid_unauth_pipelining = no"
+postconf -e "smtpd_discard_ehlo_keywords = chunking, silent-discard"
+postconf -e "smtpd_peername_lookup = no"
 
 # Detectar versão do Dovecot (2.4 no Ubuntu 26.04 vs 2.3 em versões anteriores)
 DOVECOT_VER="$(dovecot --version | awk '{print $1}')"

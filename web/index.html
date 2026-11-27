@@ -83,7 +83,7 @@
   <header>
     <div class="container">
       <h1>Cardeal Ltda — Portal Corporativo Interno</h1>
-      <p>Intranet operacional • Domínio <code>cardeal.local</code> • Rede Interna <code>192.168.50.0/24</code></p>
+      <p>Intranet operacional • Domínio <code>cardeal.local</code> • Rede Interna <code>192.168.50.0/24</code> • Ubuntu 26.04.1 LTS</p>
     </div>
   </header>
 
@@ -92,31 +92,37 @@
       <section class="card">
         <span class="badge">Web &amp; DNS • 192.168.50.10</span>
         <h2>Portal &amp; Resolução de Nomes</h2>
-        <p>Servidor interno Apache2 operando em <code>www.cardeal.local</code> e <code>cardeal.local</code>, com zona autoritativa BIND9 para os serviços da empresa.</p>
+        <p>Servidor <code>srv-web</code> (2 vCPUs, 1 GB RAM, Ubuntu Server 26.04.1 LTS) com Apache2 em <code>www.cardeal.local</code> / <code>cardeal.local</code> e zona autoritativa BIND9 com forwarders externos.</p>
       </section>
 
       <section class="card">
         <span class="badge">Arquivos SMB • 192.168.50.10</span>
         <h2>Repositório de Produção</h2>
-        <p>Compartilhamento corporativo disponível em <code>smb://192.168.50.10/cardeal</code> (<code>/srv/cardeal</code>) para controle de produção e gerenciamento de projetos.</p>
+        <p>Compartilhamento corporativo Samba disponível em <code>smb://192.168.50.10/cardeal</code> (<code>/srv/cardeal</code>) com os diretórios <code>producao</code> e <code>projetos</code> (usuário <code>user</code>).</p>
       </section>
 
       <section class="card">
         <span class="badge">Correio Interno • 192.168.50.20</span>
         <h2>E-mail Corporativo</h2>
-        <p>Servidor dedicado <code>mail.cardeal.local</code> com SMTP (porta 25) e IMAP (porta 143) para comunicação interna entre colaboradores (<code>wesley@cardeal.local</code>, <code>gabriel@cardeal.local</code>).</p>
+        <p>Servidor dedicado <code>srv-mail</code> (<code>mail.cardeal.local</code>) com Postfix SMTP (porta <code>25</code>) e Dovecot 2.4.2 IMAP (porta <code>143</code>) em texto claro para <code>wesley@cardeal.local</code> e <code>gabriel@cardeal.local</code>.</p>
       </section>
 
       <section class="card">
         <span class="badge">Gateway &amp; DHCP • 192.168.50.1</span>
         <h2>Borda e Endereçamento</h2>
-        <p>Roteamento IPv4 com NAT (<code>MASQUERADE</code>) para acesso controlado à Internet e atribuição dinâmica DHCP na faixa <code>192.168.50.100–200</code>.</p>
+        <p>Gateway <code>gw</code> com roteamento IPv4, NAT (<code>MASQUERADE</code> via UFW/iptables) para acesso à Internet e servidor <code>isc-dhcp-server</code> entregando IPs na faixa <code>192.168.50.100–200</code>.</p>
+      </section>
+
+      <section class="card">
+        <span class="badge">Estação Cliente • DHCP (.100)</span>
+        <h2>Estação de Trabalho</h2>
+        <p>VM <code>cliente</code> (Ubuntu Desktop 26.04.1 LTS, 4 vCPUs, 4 GB RAM) equipada com Firefox 161, Thunderbird, <code>smbclient</code>, Wireshark/<code>tshark</code> e <code>dumpcap</code> sem <code>sudo</code>.</p>
       </section>
     </div>
   </main>
 
   <footer>
-    Infraestrutura de Rede — Cardeal Ltda • UFPel / CDTec • Redes de Computadores 2026/2
+    Infraestrutura de Rede — Cardeal Ltda • UFPel / Engenharia da Computação (CDTec) • Redes de Computadores 2026/2 • Autores: Wesley Raasch e Gabriel Muller Fischer
   </footer>
 </body>
 </html>
