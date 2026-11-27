@@ -7,6 +7,7 @@ param(
     [string]$SnapshotName = "base-limpa",
     [int]$ServerOperRamMB = 1024,
     [int]$OperCpus = 2,
+    [int]$ClienteOperCpus = 4,
     [switch]$PowerOff
 )
 
@@ -57,8 +58,9 @@ foreach ($vm in $allVms) {
     & $script:VBoxManage storageattach $vm --storagectl "SATA" --port 1 --device 0 --type dvddrive --medium emptydrive 2>$null
     & $script:VBoxManage storageattach $vm --storagectl "SATA" --port 2 --device 0 --type dvddrive --medium emptydrive 2>$null
 
-    Write-Host "[Snapshots] Ajustando CPUs de '$vm' para $OperCpus vCPUs..." -ForegroundColor Cyan
-    Invoke-VBox @("modifyvm", $vm, "--cpus", "$OperCpus")
+    $targetCpus = if ($vm -eq "cliente") { $ClienteOperCpus } else { $OperCpus }
+    Write-Host "[Snapshots] Ajustando CPUs de '$vm' para $targetCpus vCPUs..." -ForegroundColor Cyan
+    Invoke-VBox @("modifyvm", $vm, "--cpus", "$targetCpus")
 
     if ($servers -contains $vm) {
         Write-Host "[Snapshots] Ajustando RAM de '$vm' para $ServerOperRamMB MB..." -ForegroundColor Cyan

@@ -30,7 +30,7 @@ Todas as máquinas foram criadas no VirtualBox a partir de instalações base li
 | **`gw`** | Ubuntu Server 26.04.1 LTS | 2 GB / 1 GB | 2 | 20 GB | VMSVGA / 16 MB | Adp 1: NAT (`127.0.0.1:2222 -> 22`)<br>Adp 2: Rede Interna `lan-cardeal` |
 | **`srv-web`** | Ubuntu Server 26.04.1 LTS | 2 GB / 1 GB | 2 | 20 GB | VMSVGA / 16 MB | Adp 1: Rede Interna `lan-cardeal` |
 | **`srv-mail`** | Ubuntu Server 26.04.1 LTS | 2 GB / 1 GB | 2 | 20 GB | VMSVGA / 16 MB | Adp 1: Rede Interna `lan-cardeal` |
-| **`cliente`** | Ubuntu Desktop 26.04.1 LTS | 4 GB / 4 GB | 2 | 25 GB | VMSVGA / 128 MB / Aceleração 3D OFF | Adp 1: Rede Interna `lan-cardeal` |
+| **`cliente`** | Ubuntu Desktop 26.04.1 LTS | 4 GB / 4 GB | 4 | 25 GB | VMSVGA / 128 MB / Aceleração 3D OFF | Adp 1: Rede Interna `lan-cardeal` |
 
 ---
 
@@ -271,3 +271,6 @@ DGAL5 LOGOUT
 9. **OpenSSH no Windows (`ProxyJump`, `known_hosts` e aspas no `CreateProcess`) + trava do `unattended-upgrades` na `cliente`:**  
    - *Causa:* O `-J` (`ProxyJump`) do OpenSSH no Windows não repassava `UserKnownHostsFile=/dev/null` ao processo filho de salto e o `CreateProcess` removia aspas internas no comando Python de consulta DHCP; além disso, o `unattended-upgrades` bloqueou `/var/lib/dpkg/lock-frontend` durante a instalação do Firefox `.deb` em `cliente/setup.sh`.  
    - *Solução:* Substituição de `-J` por `ProxyCommand` explícito com `UserKnownHostsFile=NUL` e envio do script Python via Base64 em `deploy/provisionar_tudo.ps1`, além de `DPkg::Lock::Timeout=180` nos comandos `apt-get` de `cliente/setup.sh`.
+10. **Travamento do DHCP na `cliente` em `acd pending` (*Address Conflict Detection*) + ajuste para 4 vCPUs:**  
+   - *Causa:* Mesmo com `isc-dhcp-server`, `ip_forward=1` e `MASQUERADE` ativos na `gw`, a estação `cliente` recebia o lease `192.168.50.100` no boot mas permanecia indefinidamente em `conectando (obtendo configuração de IP)` devido ao estado `acd pending` (`ipv4.dad-timeout=-1`) do `NetworkManager` sob VirtualBox/NEM e à presença simultânea de `00-installer-config.yaml` (`all-en`) com `01-network-manager-all.yaml`.  
+   - *Solução:* Criação de `/etc/NetworkManager/conf.d/99-cardeal-dhcp.conf` com `ipv4.dad-timeout=0`, desabilitação da configuração de rede pelo `cloud-init`, unificação de `/etc/netplan/01-network-manager-all.yaml` para `renderer: NetworkManager` em `enp0s3` (automatizados em `cliente/setup.sh`) e elevação da `cliente` para **4 vCPUs** em `virtualbox/snapshots.ps1`, validando o boot automático e `tests/validar_infra.sh` (`PASS=12 | FAIL=0`) após reinicialização.

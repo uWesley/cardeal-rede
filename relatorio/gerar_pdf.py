@@ -435,7 +435,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <tr><td><code>gw</code></td><td>3072 MB / 1024 MB</td><td>1 / 2</td><td>20 GB</td><td><code>vboxvga</code> / 32 MB</td><td>Adp 1: NAT (<code>2222→22</code>)<br/>Adp 2: <code>lan-cardeal</code></td></tr>
     <tr><td><code>srv-web</code></td><td>3072 MB / 1024 MB</td><td>1 / 2</td><td>20 GB</td><td><code>vboxvga</code> / 32 MB</td><td>Adp 1: <code>lan-cardeal</code></td></tr>
     <tr><td><code>srv-mail</code></td><td>3072 MB / 1024 MB</td><td>1 / 2</td><td>20 GB</td><td><code>vboxvga</code> / 32 MB</td><td>Adp 1: <code>lan-cardeal</code></td></tr>
-    <tr><td><code>cliente</code></td><td>4096 MB / 4096 MB</td><td>1 / 2</td><td>25 GB</td><td><code>vmsvga</code> / 128 MB (3D OFF)</td><td>Adp 1: <code>lan-cardeal</code></td></tr>
+    <tr><td><code>cliente</code></td><td>4096 MB / 4096 MB</td><td>1 / 4</td><td>25 GB</td><td><code>vmsvga</code> / 128 MB (3D OFF)</td><td>Adp 1: <code>lan-cardeal</code></td></tr>
   </tbody>
 </table>
 
@@ -638,6 +638,7 @@ __EXTRA_FIGURES__
   <li><strong>Detecção falsa da porta <code>:53</code> pelo <code>systemd-resolved</code>:</strong> <code>ss -tuln | grep ':53 '</code> casava com <code>127.0.0.53:53</code> antes do <code>bind9</code> subir. <em>Solução:</em> verificação combinada de <code>systemctl is-active --quiet named</code> e <code>192.168.50.10:53</code> em <code>dns/00-rede-srv-web.sh</code>.</li>
   <li><strong>OpenSSH no Windows (<code>ProxyJump</code>/aspas) e trava do <code>unattended-upgrades</code>:</strong> <em>Solução:</em> uso de <code>ProxyCommand</code> explícito com <code>UserKnownHostsFile=NUL</code>, envio do script Python via Base64 e <code>DPkg::Lock::Timeout=180</code> em <code>cliente/setup.sh</code>.</li>
   <li><strong>Renovação DHCP via <code>nmcli</code> sem polkit e leitura de <code>.pcapng</code> no <code>tshark</code>:</strong> <em>Solução:</em> execução de <code>sudo nmcli device disconnect/connect enp0s3</code> via <code>VBoxManage guestcontrol cliente run</code> (imune à queda de SSH) e leitura via redirecionamento padrão (<code>tshark -r - &lt; arquivo.pcapng</code>) após <code>chmod 644</code>.</li>
+  <li><strong>Travamento do DHCP da <code>cliente</code> em <code>acd pending</code> + ajuste para 4 vCPUs:</strong> Embora <code>gw</code> entregasse o lease <code>192.168.50.100</code>, o <code>NetworkManager</code> ficava preso em <code>acd pending</code> (<code>ipv4.dad-timeout=-1</code>) com dois arquivos Netplan concorrentes. <em>Solução:</em> definição de <code>ipv4.dad-timeout=0</code> em <code>/etc/NetworkManager/conf.d/99-cardeal-dhcp.conf</code>, unificação de <code>/etc/netplan/01-network-manager-all.yaml</code> em <code>enp0s3</code> (persistidos em <code>cliente/setup.sh</code>) e elevação da <code>cliente</code> para <strong>4 vCPUs</strong> em <code>virtualbox/snapshots.ps1</code>, com validação pós-reboot (<code>12/12 PASS</code>).</li>
 </ol>
 
 <!-- ==================== 8. CONCLUSAO ==================== -->

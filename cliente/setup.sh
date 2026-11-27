@@ -65,6 +65,28 @@ if command -v dumpcap >/dev/null 2>&1; then
   setcap cap_net_raw,cap_net_admin=eip /usr/bin/dumpcap
 fi
 
+# Garantir DHCP estável no NetworkManager sem travar em ACD (Address Conflict Detection) sob VirtualBox/NEM
+log "Configurando NetworkManager (ipv4.dad-timeout=0) e Netplan unificado para enp0s3..."
+mkdir -p /etc/NetworkManager/conf.d /etc/cloud/cloud.cfg.d
+cat > /etc/NetworkManager/conf.d/99-cardeal-dhcp.conf <<'EOF'
+[connection]
+ipv4.dad-timeout=0
+EOF
+echo 'network: {config: disabled}' > /etc/cloud/cloud.cfg.d/99-disable-network-config.cfg
+rm -f /etc/netplan/00-installer-config.yaml
+cat > /etc/netplan/01-network-manager-all.yaml <<'EOF'
+network:
+  version: 2
+  renderer: NetworkManager
+  ethernets:
+    enp0s3:
+      dhcp4: true
+      dhcp6: false
+EOF
+chmod 600 /etc/netplan/01-network-manager-all.yaml
+netplan generate
+netplan apply || true
+
 # Ponto de montagem opcional para o compartilhamento SMB
 mkdir -p /mnt/cardeal
 
