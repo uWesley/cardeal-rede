@@ -87,6 +87,23 @@ chmod 600 /etc/netplan/01-network-manager-all.yaml
 netplan generate
 netplan apply || true
 
+# Evitar quedas de rede após alguns minutos sob VirtualBox/NEM:
+# 1) Desativar offloads do driver e1000 ao subir enp0s3
+# 2) Impedir suspensão/hibernação automática no Ubuntu Desktop
+log "Configurando dispatcher ethtool (tso/gso/gro off) e desativando suspensão automática..."
+apt-get install "${APT_OPTS[@]}" ethtool >/dev/null 2>&1 || true
+mkdir -p /etc/NetworkManager/dispatcher.d
+cat > /etc/NetworkManager/dispatcher.d/99-cardeal-e1000 <<'EOF'
+#!/usr/bin/env bash
+IFACE="$1"
+ACTION="$2"
+if [ "$IFACE" = "enp0s3" ] && [ "$ACTION" = "up" ] && command -v ethtool >/dev/null 2>&1; then
+  ethtool -K "$IFACE" tso off gso off gro off >/dev/null 2>&1 || true
+fi
+EOF
+chmod 0755 /etc/NetworkManager/dispatcher.d/99-cardeal-e1000
+systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target >/dev/null 2>&1 || true
+
 # Ponto de montagem opcional para o compartilhamento SMB
 mkdir -p /mnt/cardeal
 

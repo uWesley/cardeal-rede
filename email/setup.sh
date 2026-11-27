@@ -27,8 +27,8 @@ EOF
 apt-get update -qq
 apt-get install -y -qq postfix dovecot-imapd mailutils ufw curl git
 
-# Garantir contas locais (wesley, gabriel, user) com senha padrão e Maildir
-for conta in wesley gabriel user; do
+# Garantir contas locais (wesley, gabriel, teste, user) com senha padrão e Maildir
+for conta in wesley gabriel teste user; do
   if ! id -u "${conta}" >/dev/null 2>&1; then
     useradd -m -s /bin/bash "${conta}"
   fi
