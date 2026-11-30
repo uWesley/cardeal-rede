@@ -1,98 +1,87 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="920" viewBox="0 0 1600 920">
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="960" viewBox="0 0 1500 960">
   <defs>
     <style>
-      .title { font: 700 28px 'Segoe UI', Arial, sans-serif; fill: #0f172a; }
-      .subtitle { font: 400 15px 'Segoe UI', Arial, sans-serif; fill: #475569; }
-      .card-title { font: 700 18px 'Segoe UI', Arial, sans-serif; fill: #ffffff; }
-      .card-sub { font: 600 13px 'Segoe UI', Arial, sans-serif; fill: #e2e8f0; }
-      .body { font: 400 13.5px 'Segoe UI', Arial, sans-serif; fill: #1e293b; }
-      .mono { font: 600 13px Consolas, 'Courier New', monospace; fill: #0f172a; }
-      .bus { font: 700 16px 'Segoe UI', Arial, sans-serif; fill: #ffffff; }
-      .edge-lbl { font: 600 12.5px Consolas, 'Courier New', monospace; fill: #334155; }
+      .title { font: 700 34px 'Segoe UI', Arial, sans-serif; fill: #0f172a; }
+      .card-title { font: 700 26px 'Segoe UI', Arial, sans-serif; fill: #ffffff; }
+      .card-sub { font: 600 19px 'Segoe UI', Arial, sans-serif; fill: #f1f5f9; }
+      .ip-badge { font: 700 23px Consolas, 'Courier New', monospace; fill: #0f172a; }
+      .body-text { font: 600 22px 'Segoe UI', Arial, sans-serif; fill: #1e293b; }
+      .bus-text { font: 700 25px 'Segoe UI', Arial, sans-serif; fill: #ffffff; }
+      .edge-text { font: 700 20px Consolas, 'Courier New', monospace; fill: #1e293b; }
+      .net-title { font: 700 28px 'Segoe UI', Arial, sans-serif; fill: #0f172a; }
+      .net-sub { font: 600 22px 'Segoe UI', Arial, sans-serif; fill: #334155; }
+      .net-ip { font: 700 22px Consolas, 'Courier New', monospace; fill: #0f172a; }
     </style>
   </defs>
-  <rect width="1600" height="920" fill="#f8fafc"/>
-  <text x="60" y="54" class="title">Infraestrutura de Rede — Cardeal Ltda</text>
-  <text x="60" y="80" class="subtitle">UFPel / CDTec — Redes de Computadores 2026/2 • 4 VMs VirtualBox • Rede Interna lan-cardeal (192.168.50.0/24)</text>
+  <rect width="1500" height="960" fill="#f8fafc"/>
+  <text x="35" y="55" class="title">Topologia de Rede — Cardeal Ltda</text>
 
   <!-- Internet -->
-  <rect x="110" y="135" width="380" height="115" rx="14" fill="#e2e8f0" stroke="#64748b" stroke-width="2.5"/>
-  <text x="135" y="172" class="mono">Internet / NAT VirtualBox</text>
-  <text x="135" y="198" class="body">Rede externa NAT: 10.0.2.0/24</text>
-  <text x="135" y="222" class="body">Port Forward SSH: 127.0.0.1:2222 -&gt; gw:22</text>
+  <rect x="35" y="105" width="320" height="200" rx="16" fill="#e2e8f0" stroke="#64748b" stroke-width="3"/>
+  <text x="195" y="165" text-anchor="middle" class="net-title">Internet</text>
+  <text x="195" y="212" text-anchor="middle" class="net-sub">NAT VirtualBox</text>
+  <text x="195" y="258" text-anchor="middle" class="net-ip">10.0.2.0/24</text>
 
-  <line x1="490" y1="192" x2="620" y2="192" stroke="#475569" stroke-width="3"/>
-  <text x="512" y="182" class="edge-lbl">Adp1 NAT</text>
+  <!-- Cabo Internet -> gw -->
+  <line x1="355" y1="205" x2="495" y2="205" stroke="#475569" stroke-width="5"/>
+  <text x="425" y="185" text-anchor="middle" class="edge-text">Adp 1</text>
 
-  <!-- gw -->
-  <rect x="620" y="110" width="560" height="225" rx="14" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.5"/>
-  <rect x="620" y="110" width="560" height="52" rx="14" fill="#1d4ed8"/>
-  <text x="642" y="138" class="card-title">gw — Gateway + DHCP</text>
-  <text x="642" y="155" class="card-sub">Ubuntu Server 26.04.1 LTS • 1 GB RAM (2 GB inst.) • 2 vCPU • 20 GB</text>
-  <text x="642" y="190" class="mono">Adp 1 (NAT): DHCP | SSH: 127.0.0.1:2222 -&gt; :22</text>
-  <text x="642" y="216" class="mono">Adp 2 (lan-cardeal): 192.168.50.1/24</text>
-  <text x="642" y="246" class="body">• Roteamento IPv4 (net.ipv4.ip_forward = 1)</text>
-  <text x="642" y="270" class="body">• NAT MASQUERADE via UFW / iptables</text>
-  <text x="642" y="294" class="body">• DHCP (isc-dhcp-server, UDP 67): 192.168.50.100–200</text>
-  <text x="642" y="318" class="body">• Anuncia GW 192.168.50.1, DNS 192.168.50.10, cardeal.local</text>
+  <!-- gw Card -->
+  <rect x="495" y="80" width="750" height="250" rx="16" fill="#ffffff" stroke="#1d4ed8" stroke-width="3.5"/>
+  <rect x="495" y="80" width="750" height="90" rx="16" fill="#1d4ed8"/>
+  <text x="525" y="122" class="card-title">gw — Gateway + DHCP (2 Placas)</text>
+  <text x="525" y="154" class="card-sub">Ubuntu Server 26.04 • 1 vCPU • 1 GB RAM</text>
+  <text x="525" y="210" class="ip-badge">WAN: NAT (DHCP)  |  LAN: 192.168.50.1/24</text>
+  <text x="525" y="254" class="body-text">• Roteamento IPv4 + NAT (MASQUERADE)</text>
+  <text x="525" y="296" class="body-text">• Servidor DHCP (192.168.50.100–.200)</text>
 
-  <line x1="900" y1="335" x2="900" y2="415" stroke="#1d4ed8" stroke-width="3.5"/>
-  <text x="914" y="382" class="edge-lbl">192.168.50.1/24</text>
+  <!-- Cabo gw -> LAN -->
+  <line x1="750" y1="330" x2="750" y2="405" stroke="#1d4ed8" stroke-width="5"/>
+  <text x="770" y="375" class="edge-text">192.168.50.1/24</text>
 
   <!-- LAN Bus -->
-  <rect x="80" y="415" width="1440" height="48" rx="10" fill="#0f172a"/>
-  <text x="800" y="445" text-anchor="middle" class="bus">Rede Interna VirtualBox: lan-cardeal (192.168.50.0/24) • Domínio: cardeal.local</text>
+  <rect x="35" y="405" width="1430" height="65" rx="14" fill="#0f172a"/>
+  <text x="750" y="446" text-anchor="middle" class="bus-text">Rede Interna: lan-cardeal (192.168.50.0/24)  •  Domínio: cardeal.local</text>
 
-  <!-- Connectors to 3 VMs -->
-  <line x1="280" y1="463" x2="280" y2="535" stroke="#15803d" stroke-width="3.5"/>
-  <line x1="800" y1="463" x2="800" y2="535" stroke="#b45309" stroke-width="3.5"/>
-  <line x1="1320" y1="463" x2="1320" y2="535" stroke="#6d28d9" stroke-width="3.5"/>
+  <!-- Cabos LAN -> Servidores / Cliente -->
+  <line x1="265" y1="470" x2="265" y2="540" stroke="#15803d" stroke-width="5"/>
+  <line x1="750" y1="470" x2="750" y2="540" stroke="#b45309" stroke-width="5"/>
+  <line x1="1235" y1="470" x2="1235" y2="540" stroke="#6d28d9" stroke-width="5"/>
 
-  <text x="292" y="505" class="edge-lbl">192.168.50.10/24</text>
-  <text x="812" y="505" class="edge-lbl">192.168.50.20/24</text>
-  <text x="1332" y="505" class="edge-lbl">DHCP .100-.200</text>
+  <text x="280" y="512" class="edge-text">192.168.50.10</text>
+  <text x="765" y="512" class="edge-text">192.168.50.20</text>
+  <text x="1250" y="512" class="edge-text">DHCP</text>
 
-  <!-- srv-web -->
-  <rect x="60" y="535" width="460" height="320" rx="14" fill="#ffffff" stroke="#15803d" stroke-width="2.5"/>
-  <rect x="60" y="535" width="460" height="54" rx="14" fill="#15803d"/>
-  <text x="82" y="563" class="card-title">srv-web — DNS + Web + SMB</text>
-  <text x="82" y="581" class="card-sub">Ubuntu Server 26.04.1 LTS • 1 GB RAM • 2 vCPU • 20 GB</text>
-  <text x="82" y="616" class="mono">Adp 1 (lan-cardeal): 192.168.50.10/24</text>
-  <text x="82" y="640" class="body">GW: 192.168.50.1 | DNS: 192.168.50.10</text>
-  <text x="82" y="672" class="body">• DNS BIND9 (UDP/TCP 53): zona cardeal.local</text>
-  <text x="82" y="696" class="body">  ns/www/@ -&gt; .10 | mail + MX 10 -&gt; .20 | gw -&gt; .1</text>
-  <text x="82" y="720" class="body">  Forwarders externos: 8.8.8.8 e 1.1.1.1</text>
-  <text x="82" y="750" class="body">• Web Apache2 (HTTP TCP 80): www.cardeal.local</text>
-  <text x="82" y="780" class="body">• Arquivos Samba (SMB TCP 445): [cardeal]</text>
-  <text x="82" y="804" class="body">  Caminho /srv/cardeal (user / cardeal123)</text>
-  <text x="82" y="832" class="mono">UFW: 22/tcp, 53, 80/tcp, 445/tcp</text>
+  <!-- Card 1: srv-web -->
+  <rect x="35" y="540" width="455" height="380" rx="16" fill="#ffffff" stroke="#15803d" stroke-width="3.5"/>
+  <rect x="35" y="540" width="455" height="95" rx="16" fill="#15803d"/>
+  <text x="60" y="582" class="card-title">srv-web — Serviços</text>
+  <text x="60" y="615" class="card-sub">Ubuntu Server • 1 vCPU • 1 GB RAM</text>
+  <rect x="60" y="652" width="405" height="48" rx="10" fill="#f0fdf4" stroke="#86efac" stroke-width="2"/>
+  <text x="262" y="684" text-anchor="middle" class="ip-badge">IP: 192.168.50.10/24</text>
+  <text x="60" y="742" class="body-text">• DNS — BIND9 (porta 53)</text>
+  <text x="60" y="796" class="body-text">• Web — Apache2 (porta 80)</text>
+  <text x="60" y="850" class="body-text">• Arquivos — Samba (445)</text>
 
-  <!-- srv-mail -->
-  <rect x="570" y="535" width="460" height="320" rx="14" fill="#ffffff" stroke="#b45309" stroke-width="2.5"/>
-  <rect x="570" y="535" width="460" height="54" rx="14" fill="#b45309"/>
-  <text x="592" y="563" class="card-title">srv-mail — Correio Eletrônico</text>
-  <text x="592" y="581" class="card-sub">Ubuntu Server 26.04.1 LTS • 1 GB RAM • 2 vCPU • 20 GB</text>
-  <text x="592" y="616" class="mono">Adp 1 (lan-cardeal): 192.168.50.20/24</text>
-  <text x="592" y="640" class="body">GW: 192.168.50.1 | DNS: 192.168.50.10</text>
-  <text x="592" y="672" class="body">• SMTP Postfix (TCP 25): mail.cardeal.local</text>
-  <text x="592" y="696" class="body">  Maildir/ | smtpd_tls_security_level = none</text>
-  <text x="592" y="726" class="body">• IMAP Dovecot 2.4 (TCP 143): texto claro</text>
-  <text x="592" y="750" class="body">  mail_driver=maildir | mail_inbox_path=~/Maildir</text>
-  <text x="592" y="780" class="body">• Contas: ana@cardeal.local, joao@cardeal.local</text>
-  <text x="592" y="804" class="body">  (senha padrão: cardeal123)</text>
-  <text x="592" y="832" class="mono">UFW: 22/tcp, 25/tcp, 143/tcp</text>
+  <!-- Card 2: srv-mail -->
+  <rect x="522" y="540" width="455" height="380" rx="16" fill="#ffffff" stroke="#b45309" stroke-width="3.5"/>
+  <rect x="522" y="540" width="455" height="95" rx="16" fill="#b45309"/>
+  <text x="547" y="582" class="card-title">srv-mail — E-mail</text>
+  <text x="547" y="615" class="card-sub">Ubuntu Server • 1 vCPU • 1 GB RAM</text>
+  <rect x="547" y="652" width="405" height="48" rx="10" fill="#fffbeb" stroke="#fcd34d" stroke-width="2"/>
+  <text x="750" y="684" text-anchor="middle" class="ip-badge">IP: 192.168.50.20/24</text>
+  <text x="547" y="742" class="body-text">• SMTP — Postfix (porta 25)</text>
+  <text x="547" y="796" class="body-text">• IMAP — Dovecot (porta 143)</text>
+  <text x="547" y="850" class="body-text">• Sem TLS (texto claro)</text>
 
-  <!-- cliente -->
-  <rect x="1080" y="535" width="460" height="320" rx="14" fill="#ffffff" stroke="#6d28d9" stroke-width="2.5"/>
-  <rect x="1080" y="535" width="460" height="54" rx="14" fill="#6d28d9"/>
-  <text x="1102" y="563" class="card-title">cliente — Estação de Trabalho</text>
-  <text x="1102" y="581" class="card-sub">Ubuntu Desktop 26.04.1 LTS • 4 GB RAM • 2 vCPU • 25 GB</text>
-  <text x="1102" y="616" class="mono">Adp 1 (lan-cardeal): DHCP (192.168.50.100-200)</text>
-  <text x="1102" y="640" class="body">VMSVGA • 128 MB VRAM • Aceleração 3D: OFF</text>
-  <text x="1102" y="672" class="body">• Navegador: Firefox (nativo .deb)</text>
-  <text x="1102" y="696" class="body">• Cliente E-mail: Thunderbird (SMTP 25 / IMAP 143)</text>
-  <text x="1102" y="720" class="body">• Análise de Tráfego: Wireshark (dumpcap sem sudo)</text>
-  <text x="1102" y="750" class="body">• Utilitários: smbclient, cifs-utils, dnsutils, curl</text>
-  <text x="1102" y="780" class="body">• Adicionais: virtualbox-guest-utils / x11</text>
-  <text x="1102" y="832" class="mono">Testes: validar_infra.sh + capturas .pcapng</text>
+  <!-- Card 3: cliente -->
+  <rect x="1010" y="540" width="455" height="380" rx="16" fill="#ffffff" stroke="#6d28d9" stroke-width="3.5"/>
+  <rect x="1010" y="540" width="455" height="95" rx="16" fill="#6d28d9"/>
+  <text x="1035" y="582" class="card-title">cliente — Desktop</text>
+  <text x="1035" y="615" class="card-sub">Ubuntu Desktop • 4 vCPUs • 4 GB RAM</text>
+  <rect x="1035" y="652" width="405" height="48" rx="10" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="2"/>
+  <text x="1237" y="684" text-anchor="middle" class="ip-badge">IP: DHCP (.100–.200)</text>
+  <text x="1035" y="742" class="body-text">• Firefox e Thunderbird</text>
+  <text x="1035" y="796" class="body-text">• Acesso ao Samba (arquivos)</text>
+  <text x="1035" y="850" class="body-text">• Wireshark (captura na LAN)</text>
 </svg>

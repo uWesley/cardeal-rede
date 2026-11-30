@@ -1,41 +1,41 @@
 digraph CardealTopology {
     graph [rankdir=TB, splines=ortho, fontname="Segoe UI", bgcolor="#f8fafc", pad="0.4"];
-    node [shape=box, style="rounded,filled", fontname="Segoe UI", fontsize=11, margin="0.22,0.16"];
-    edge [fontname="Segoe UI", fontsize=10, color="#475569", penwidth=1.8];
+    node [shape=box, style="rounded,filled", fontname="Segoe UI", fontsize=16, margin="0.25,0.2"];
+    edge [fontname="Segoe UI", fontsize=15, color="#475569", penwidth=2.5];
 
     internet [
-        label="Internet / Rede Externa\n(NAT VirtualBox 10.0.2.0/24)\nSSH Host: 127.0.0.1:2222 -> gw:22",
+        label="Internet\nNAT VirtualBox (10.0.2.0/24)",
         fillcolor="#e2e8f0", color="#64748b"
     ];
 
     gw [
-        label="gw (Gateway + DHCP)\nUbuntu Server 26.04.1 LTS | 1 GB RAM | 2 vCPU | 20 GB\nAdp1 (NAT): DHCP | Adp2 (lan-cardeal): 192.168.50.1/24\nServiços: IPv4 Forward, NAT MASQUERADE, isc-dhcp-server (UDP 67)",
+        label="gw — Gateway e DHCP\nUbuntu Server • 1 vCPU • 1 GB RAM\nAdp 1 (WAN): NAT (DHCP)\nAdp 2 (LAN): 192.168.50.1/24\nRoteamento IPv4 + NAT + DHCP (.100–.200)",
         fillcolor="#dbeafe", color="#1d4ed8"
     ];
 
     lan [
-        shape=box, style="filled", fillcolor="#1e293b", fontcolor="#ffffff", color="#0f172a",
-        label="Rede Interna VirtualBox: lan-cardeal (192.168.50.0/24) | Domínio: cardeal.local"
+        shape=box, style="filled", fillcolor="#0f172a", fontcolor="#ffffff", color="#0f172a",
+        label="Rede Interna: lan-cardeal (192.168.50.0/24)  •  Domínio: cardeal.local"
     ];
 
     srv_web [
-        label="srv-web (DNS + Web + SMB)\nUbuntu Server 26.04.1 LTS | 1 GB RAM | 2 vCPU | 20 GB\nAdp1: 192.168.50.10/24 (GW .1, DNS .10)\nBIND9 (53) | Apache2 (80) | Samba [cardeal] (445)",
+        label="srv-web — Serviços Internos\nUbuntu Server • 1 vCPU • 1 GB RAM\nIP: 192.168.50.10/24\nDNS (53) • Web (80) • Samba (445)",
         fillcolor="#dcfce7", color="#15803d"
     ];
 
     srv_mail [
-        label="srv-mail (Correio Eletrônico)\nUbuntu Server 26.04.1 LTS | 1 GB RAM | 2 vCPU | 20 GB\nAdp1: 192.168.50.20/24 (GW .1, DNS .10)\nPostfix SMTP (25) | Dovecot IMAP (143, sem TLS)",
+        label="srv-mail — E-mail\nUbuntu Server • 1 vCPU • 1 GB RAM\nIP: 192.168.50.20/24\nSMTP (25) • IMAP (143) • Sem TLS",
         fillcolor="#fef3c7", color="#b45309"
     ];
 
     cliente [
-        label="cliente (Estação de Trabalho)\nUbuntu Desktop 26.04.1 LTS | 4 GB RAM | 2 vCPU | 128 MB VRAM (VMSVGA)\nAdp1: DHCP (192.168.50.100-200, GW .1, DNS .10)\nFirefox, Thunderbird, Wireshark (sem sudo), smbclient, dig, curl",
+        label="cliente — Estação Desktop\nUbuntu Desktop • 4 vCPUs • 4 GB RAM\nIP: DHCP (.100 a .200)\nFirefox • Thunderbird • Wireshark",
         fillcolor="#ede9fe", color="#6d28d9"
     ];
 
-    internet -> gw [label="NAT"];
+    internet -> gw [label="Adp 1 (NAT)"];
     gw -> lan [label="192.168.50.1"];
     lan -> srv_web [label="192.168.50.10"];
     lan -> srv_mail [label="192.168.50.20"];
-    lan -> cliente [label="192.168.50.100-200"];
+    lan -> cliente [label="DHCP .100–.200"];
 }
